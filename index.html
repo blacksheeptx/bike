@@ -3,96 +3,152 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#0b0f14">
+<meta name="theme-color" content="#070b11">
 <title>R50 Ride</title>
 <style>
-/* VOICE: cockpit — calm, huge, readable mid-effort
-   IDEA: a race-day bike computer
-   PICTURE: the live numbers are the picture
-   COLOUR and TYPE: near-black, white numerals, status green/blue/amber; Strava orange only on Strava buttons
-   LAYOUT: one column on phone, tiles grid on tablet */
-:root{--bg:#0b0f14;--tile:#151b23;--line:#253040;--ink:#f2f5f8;--dim:#8b98a8;--ok:#2ecc71;--low:#3aa0ff;--high:#ff7a45;--strava:#fc4c02;--warn:#ffcc33;color-scheme:dark}
+/* R50 Ride · polished cockpit
+   Numbers + lines: bright blue. Your position dot: orange. Strava orange stays on Strava buttons only.
+   Built for a landscape console screen read at arm's length. */
+:root{--bg:#070b11;--tile:#0e151f;--tile2:#0a1018;--line:#1c2a3b;--ink:#eef4fb;--dim:#7d91a8;
+  --blue:#3BA8FF;--blue2:#1f86e0;--blueDim:#3BA8FF33;--dot:#FF8A1F;
+  --ok:#3BA8FF;--low:#FFC53D;--high:#FF5470;--strava:#fc4c02;--warn:#FFC53D;
+  --r:18px;color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
-html,body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow-x:clip}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+body{background:radial-gradient(1200px 600px at 80% -10%,#0f2236 0%,transparent 60%),var(--bg);min-height:100vh}
 button,input,select{font:inherit;color:inherit}
-button{min-height:48px;border-radius:12px;border:1px solid var(--line);background:var(--tile);padding:10px 16px;cursor:pointer}
-button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--low);outline-offset:2px}
-button.primary{background:var(--ok);color:#06210f;border:0;font-weight:700}
-button.strava{background:var(--strava);color:#fff;border:0;font-weight:700}
-button.big{width:100%;min-height:72px;font-size:24px}
+button{min-height:52px;border-radius:14px;border:1px solid var(--line);background:var(--tile);padding:10px 18px;cursor:pointer;font-weight:600;transition:background .15s,border-color .15s}
+button:active{transform:translateY(1px)}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+button.primary{background:linear-gradient(180deg,#4db2ff,var(--blue2));color:#021222;border:0;font-weight:800;letter-spacing:.01em;box-shadow:0 6px 24px #3BA8FF40}
+button.strava{background:var(--strava);color:#fff;border:0;font-weight:800}
+button.big{width:100%;min-height:76px;font-size:26px}
 button:disabled{opacity:.45}
-input,select{min-height:48px;border-radius:10px;border:1px solid var(--line);background:#0f141b;padding:8px 12px;width:100%;font-size:17px}
+input,select{min-height:52px;border-radius:12px;border:1px solid var(--line);background:var(--tile2);padding:8px 14px;width:100%;font-size:18px}
 label{display:block;color:var(--dim);font-size:15px;margin:12px 0 4px}
-.wrap{max-width:1100px;margin:0 auto;padding:14px max(3vw,12px) 40px}
-.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;margin-bottom:12px}
-.bar h1{font-size:22px;margin:0}
+.wrap{max-width:1200px;margin:0 auto;padding:16px max(3vw,14px) 44px}
+.bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin-bottom:14px}
+.bar h1{font-size:26px;margin:0;letter-spacing:-.01em;display:flex;align-items:center;gap:10px}
+.bar h1 .logo{width:30px;height:30px;border-radius:9px;background:linear-gradient(135deg,var(--blue),#0b4f8f);display:inline-grid;place-items:center;box-shadow:0 0 18px #3BA8FF55}
+.bar h1 .logo i{width:10px;height:10px;border-radius:50%;background:var(--dot);box-shadow:0 0 10px var(--dot)}
 .pills{display:flex;flex-wrap:wrap;gap:6px}
-.pill{font-size:14px;padding:6px 10px;border-radius:999px;background:var(--tile);border:1px solid var(--line);color:var(--dim)}
-.pill.on{color:#06210f;background:var(--ok);border-color:var(--ok)}
+.pill{font-size:14px;padding:7px 12px;border-radius:999px;background:var(--tile);border:1px solid var(--line);color:var(--dim);font-weight:600}
+.pill.on{color:#021222;background:var(--blue);border-color:var(--blue)}
 .pill.wait{color:#2b2000;background:var(--warn);border-color:var(--warn)}
-.card{background:var(--tile);border:1px solid var(--line);border-radius:16px;padding:16px;margin-bottom:12px}
-.card h2{font-size:19px;margin:0 0 8px}
-.row{display:flex;flex-wrap:wrap;gap:8px}
-.row>button{flex:1 1 140px}
+.card{background:linear-gradient(180deg,#101926,#0c131c);border:1px solid var(--line);border-radius:var(--r);padding:18px;margin-bottom:14px}
+.card h2{font-size:15px;margin:0 0 12px;text-transform:uppercase;letter-spacing:.12em;color:var(--dim);font-weight:700}
+.row{display:flex;flex-wrap:wrap;gap:10px}
+.row>button{flex:1 1 150px}
 .muted{color:var(--dim);font-size:15px}
-.plans{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:8px}
-.plan{text-align:left;padding:12px 14px;min-height:76px}
-.plan b{display:block;font-size:17px}
+.plans{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:10px}
+.plan{text-align:left;padding:14px 16px;min-height:80px;background:var(--tile2)}
+.plan b{display:block;font-size:18px}
 .plan span{color:var(--dim);font-size:14px}
-.plan.sel{border:2px solid var(--ok);background:#13261b}
-.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
-.chips button{min-height:44px;flex:0 0 auto}
-.chips button.sel{background:var(--ok);color:#06210f;border-color:var(--ok);font-weight:700}
-.steps{list-style:none;padding:0;margin:10px 0 0}
-.steps li{display:flex;justify-content:space-between;gap:10px;padding:8px 0;border-top:1px solid var(--line);font-size:15px}
-.steps li span:last-child{color:var(--dim);text-align:right}
-.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px}
-.banner{border-radius:14px;padding:14px 16px;margin-bottom:12px;background:#2a2410;border:1px solid #5c4d14}
+.plan.sel{border:2px solid var(--blue);background:#0d2135;box-shadow:0 0 0 4px #3BA8FF1f}
+/* route cards */
+.rcards{grid-template-columns:repeat(auto-fill,minmax(230px,1fr))}
+.rcard{display:flex;flex-direction:column;gap:6px;padding:12px 14px 10px;min-height:150px}
+.rcard .top{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.rcard .top b{font-size:18px;line-height:1.2}
+.rcard .tag{font-size:12px;font-weight:800;letter-spacing:.08em;color:var(--blue);border:1px solid #3BA8FF55;border-radius:999px;padding:2px 8px;white-space:nowrap}
+.rcard .nums{display:flex;gap:12px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.rcard .nums div{display:flex;flex-direction:column}
+.rcard .nums em{font-style:normal;font-size:clamp(16px,1.7vw,20px);font-weight:800;color:var(--blue);line-height:1.1}
+.rcard .nums small{font-size:11px;color:var(--dim);text-transform:uppercase;letter-spacing:.1em}
+.rcard svg.spark{display:block;width:100%;height:52px;margin-top:auto}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.chips button{min-height:46px;flex:0 0 auto}
+.chips button.sel{background:var(--blue);color:#021222;border-color:var(--blue);font-weight:800}
+.steps{list-style:none;padding:0;margin:12px 0 0}
+.steps li{display:flex;justify-content:space-between;gap:10px;padding:9px 0;border-top:1px solid var(--line);font-size:15px}
+.steps li span:last-child{color:var(--blue);text-align:right;font-variant-numeric:tabular-nums}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px}
+.banner{border-radius:14px;padding:14px 16px;margin-bottom:14px;background:#2a2410;border:1px solid #5c4d14}
 .hide{display:none!important}
-/* ride */
-#ride{position:fixed;inset:0;background:var(--bg);overflow:auto;padding:10px max(2vw,10px)}
-.target{border-radius:18px;padding:12px 16px;background:var(--tile);border:3px solid var(--line);display:grid;grid-template-columns:1fr auto;gap:4px 12px;align-items:center}
-.target .nm{font-size:20px;font-weight:700}
-.target .rg{color:var(--dim);font-size:16px}
-.target .left{grid-row:1/3;grid-column:2;font-size:clamp(40px,10vw,72px);font-weight:700;font-variant-numeric:tabular-nums;line-height:1}
-.target .st{grid-column:1/3;font-size:clamp(22px,5vw,34px);font-weight:800;letter-spacing:.02em}
-.target .nx{grid-column:1/3;color:var(--dim);font-size:15px}
+.homegrid{display:grid;gap:14px}
+@media(min-width:960px){.homegrid{grid-template-columns:minmax(0,1fr) minmax(0,2.2fr);align-items:start}.homegrid .card{margin:0}}
+/* ---------- ride ---------- */
+#ride{position:fixed;inset:0;background:var(--bg);overflow:auto;padding:10px max(1.4vw,10px);display:flex;flex-direction:column;gap:8px}
+.target{border-radius:var(--r);padding:10px 18px;background:var(--tile);border:3px solid var(--line);display:grid;grid-template-columns:1fr auto;gap:2px 14px;align-items:center;transition:border-color .3s}
+.target .nm{font-size:clamp(18px,2.6vh,26px);font-weight:800}
+.target .rg{color:var(--dim);font-size:clamp(14px,2.1vh,19px)}
+.target .left{grid-row:1/3;grid-column:2;font-size:clamp(40px,8.5vh,80px);font-weight:800;font-variant-numeric:tabular-nums;line-height:1;color:var(--blue);text-shadow:0 0 24px #3BA8FF44}
+.target .st{grid-column:1/3;font-size:clamp(22px,4.2vh,40px);font-weight:900;letter-spacing:.04em;line-height:1.1}
+.target .nx{grid-column:1/3;color:var(--dim);font-size:clamp(13px,1.9vh,17px)}
 .target.ok{border-color:var(--ok)}.target.ok .st{color:var(--ok)}
 .target.low{border-color:var(--low)}.target.low .st{color:var(--low)}
 .target.high{border-color:var(--high)}.target.high .st{color:var(--high)}
-.tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:8px}
-.t{background:var(--tile);border:3px solid transparent;border-radius:16px;padding:8px 10px;text-align:center}
-.t .k{color:var(--dim);font-size:15px}
-.t .v{font-size:clamp(48px,13vw,128px);font-weight:800;line-height:1.02;font-variant-numeric:tabular-nums}
+.tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.t{background:linear-gradient(180deg,#101a27,#0b121b);border:3px solid transparent;border-radius:var(--r);padding:6px 10px;text-align:center;display:flex;flex-direction:column;justify-content:center;transition:background .4s,border-color .3s}
+.t .k{color:var(--dim);font-size:clamp(13px,2vh,18px);text-transform:uppercase;letter-spacing:.12em;font-weight:700}
+.t .v{font-size:clamp(48px,13vw,128px);font-weight:800;line-height:1.02;font-variant-numeric:tabular-nums;color:var(--blue);letter-spacing:-.02em;text-shadow:0 0 30px #3BA8FF33}
+.t .u{font-size:.32em;color:var(--dim);font-weight:700;letter-spacing:0;margin-left:.1em}
 .t.focus.ok{border-color:var(--ok)}.t.focus.low{border-color:var(--low)}.t.focus.high{border-color:var(--high)}
-.small{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;margin-top:8px}
-.small .v{font-size:clamp(22px,5vw,40px);font-weight:700}
-.ctl{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-top:10px}
-.ctl button{min-height:64px;font-size:20px;font-weight:700}
-#stopBtn.arm{background:var(--high);color:#1a0800}
-.paused{text-align:center;font-size:22px;font-weight:800;color:var(--warn);margin-top:8px}
-#fuel{position:fixed;left:10px;right:10px;bottom:10px;background:var(--warn);color:#241b00;border-radius:18px;padding:18px;font-size:28px;font-weight:800;text-align:center;z-index:5}
+.small{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}
+.small .t{padding:6px 8px}
+.small .k{font-size:clamp(11px,1.7vh,15px)}
+.small .v{font-size:clamp(22px,5vw,44px);font-weight:800}
+.ctl{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
+.ctl button{min-height:clamp(52px,8.5vh,72px);font-size:clamp(18px,2.8vh,24px);font-weight:800}
+#stopBtn.arm{background:var(--high);color:#1a0008;border-color:var(--high)}
+.paused{text-align:center;font-size:clamp(20px,3.4vh,30px);font-weight:900;color:var(--warn);letter-spacing:.06em}
+#fuel{position:fixed;left:10px;right:10px;bottom:10px;background:var(--warn);color:#241b00;border-radius:18px;padding:18px;font-size:30px;font-weight:900;text-align:center;z-index:5}
 #fuel button{margin-top:8px;background:#241b00;color:var(--warn);border:0;font-size:20px;width:100%}
 @media(max-width:640px){.tiles{grid-template-columns:1fr 1fr}.tiles .t:first-child{grid-column:1/3}.small{grid-template-columns:repeat(3,minmax(0,1fr))}}
-@media(orientation:landscape) and (max-height:520px){.tiles .t .v{font-size:clamp(40px,10vh,90px)}}
+/* landscape console: fill the screen, no scrolling */
+@media(orientation:landscape) and (min-width:700px){
+  #ride{overflow:hidden}
+  #ride .tiles{flex:1 1 auto;min-height:0}
+  #ride .t .v{font-size:min(21vh,10.5vw)}
+  #ride .small .v{font-size:min(7vh,3.8vw)}
+}
 /* summary */
-.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:8px}
-.stat{background:#0f141b;border-radius:12px;padding:10px 12px}
-.stat .k{color:var(--dim);font-size:14px}.stat .v{font-size:28px;font-weight:700;font-variant-numeric:tabular-nums}
-.zb{display:grid;grid-template-columns:3em 1fr 5em;gap:8px;align-items:center;margin:6px 0;font-size:15px}
-.zb .b{height:18px;border-radius:6px;background:#0f141b;overflow:hidden}
+.hero{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.hero .stat{padding:14px 16px}
+.hero .stat .v{font-size:clamp(30px,4.4vw,52px)}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.stat{background:var(--tile2);border:1px solid var(--line);border-radius:14px;padding:10px 14px}
+.stat .k{color:var(--dim);font-size:13px;text-transform:uppercase;letter-spacing:.12em;font-weight:700}
+.stat .v{font-size:30px;font-weight:800;font-variant-numeric:tabular-nums;color:var(--blue);line-height:1.15}
+.stat .v small{font-size:.5em;color:var(--dim);font-weight:700;margin-left:.15em}
+@media(max-width:760px){.hero{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.sumgrid{display:grid;gap:14px}
+@media(min-width:960px){.sumgrid{grid-template-columns:minmax(0,1.5fr) minmax(0,1fr)}.sumgrid .card{margin:0}}
+svg.chart{display:block;width:100%;height:130px;background:var(--tile2);border-radius:12px}
+.zb{display:grid;grid-template-columns:3em 1fr 5em;gap:8px;align-items:center;margin:7px 0;font-size:15px}
+.zb .b{height:18px;border-radius:6px;background:var(--tile2);overflow:hidden}
 .zb .b i{display:block;height:100%}
-.zb span:last-child{text-align:right;font-variant-numeric:tabular-nums}
-#toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:#eef2f6;color:#0b0f14;padding:12px 18px;border-radius:12px;max-width:92vw;z-index:9;font-size:16px;box-shadow:0 6px 24px #0008}
+.zb span:last-child{text-align:right;font-variant-numeric:tabular-nums;color:var(--blue);font-weight:700}
+#toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:#eef4fb;color:#070b11;padding:12px 18px;border-radius:12px;max-width:92vw;z-index:9;font-size:16px;font-weight:600;box-shadow:0 6px 24px #0008}
 ol.help{padding-left:22px}ol.help li{margin:6px 0}
-.tabs{display:flex;gap:6px;margin-bottom:10px}.tabs button{flex:1}.tabs button.sel{background:var(--ok);color:#06210f;border-color:var(--ok);font-weight:700}
-.prof{display:block;width:100%;height:120px;margin-top:10px;background:#0f141b;border-radius:12px}
-#ride .prof{height:clamp(80px,14vh,130px);margin-top:8px}
-#map{height:clamp(180px,30vh,320px);margin-top:8px;border-radius:14px;overflow:hidden;background:#0f141b}
-.filebtn{display:inline-flex;align-items:center;min-height:48px;padding:10px 16px;border:1px solid var(--line);border-radius:12px;background:#0f141b;color:var(--ink);font-size:17px;cursor:pointer;margin-top:10px}
+.tabs{display:flex;gap:8px;margin-bottom:12px}.tabs button{flex:1}.tabs button.sel{background:var(--blue);color:#021222;border-color:var(--blue);font-weight:800}
+.prof{display:block;width:100%;height:120px;margin-top:12px;background:var(--tile2);border-radius:14px;border:1px solid var(--line)}
+#ride .prof{height:clamp(80px,15vh,150px);margin-top:0;flex:0 0 auto}
+#rideRoute{position:relative;display:flex;flex-direction:column;gap:8px}
+#map{height:clamp(180px,30vh,320px);border-radius:var(--r);overflow:hidden;background:var(--tile2);border:1px solid var(--line)}
+#mini{position:absolute;top:10px;left:10px;width:clamp(110px,22vh,200px);height:clamp(110px,22vh,200px);background:#070b11cc;border:1px solid #3BA8FF55;border-radius:14px;z-index:3;backdrop-filter:blur(4px)}
+#rideRoute.nomap #mini{position:static;width:auto;height:clamp(120px,26vh,260px)}
+.filebtn{display:inline-flex;align-items:center;min-height:52px;padding:10px 18px;border:1px dashed #3BA8FF77;border-radius:14px;background:var(--tile2);color:var(--blue);font-size:17px;font-weight:700;cursor:pointer;margin-top:12px}
 .filebtn input{position:absolute;width:1px;height:1px;opacity:0}
 .plan .x{float:right;color:var(--dim);font-size:14px}
-code{background:#0f141b;padding:1px 6px;border-radius:6px;overflow-wrap:anywhere}
+.dot{width:24px;height:24px;border-radius:50%;background:var(--dot);border:3px solid #fff;box-shadow:0 0 0 4px #FF8A1F55,0 0 22px 6px #FF8A1F99,0 4px 10px #0009}
+#ride.scenic #map{height:46vh}
+@media(orientation:landscape) and (min-width:700px){
+  #ride.scenic{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);grid-template-rows:auto minmax(0,1fr) auto auto auto;column-gap:10px;row-gap:8px;align-content:stretch}
+  #ride.scenic>*{grid-column:2}
+  #ride.scenic>#rideRoute{grid-column:1;grid-row:1/-1;height:calc(100vh - 20px)}
+  #ride.scenic #map{flex:1;height:auto;margin-top:0;min-height:0}
+  #ride.scenic>#rideRoute.nomap #mini{flex:1;height:auto}
+  #ride.scenic .tiles{grid-template-columns:1fr 1fr;grid-template-rows:1.3fr 1fr}
+  #ride.scenic .tiles .t:first-child{grid-column:1/3}
+  #ride.scenic .t .v{font-size:min(13vh,6.2vw)}
+  #ride.scenic .tiles .t:first-child .v{font-size:min(17vh,8vw)}
+  #ride.scenic .small{grid-template-columns:repeat(3,minmax(0,1fr))}
+  #ride.scenic .small .v{font-size:min(5.6vh,2.8vw)}
+  #ride.scenic .target .left{font-size:min(7vh,4vw)}
+  #ride.scenic .ctl{grid-template-columns:1fr 1fr}
+}
+code{background:var(--tile2);padding:1px 6px;border-radius:6px;overflow-wrap:anywhere}
 </style>
 </head>
 <body>
@@ -100,7 +156,7 @@ code{background:#0f141b;padding:1px 6px;border-radius:6px;overflow-wrap:anywhere
 <!-- HOME -->
 <div id="home" class="wrap">
   <div class="bar">
-    <h1>R50 Ride</h1>
+    <h1><span class="logo"><i></i></span>R50 Ride</h1>
     <div class="pills">
       <span class="pill" id="pBike">Bike: off</span>
       <span class="pill" id="pHr">HR: off</span>
@@ -112,6 +168,7 @@ code{background:#0f141b;padding:1px 6px;border-radius:6px;overflow-wrap:anywhere
   <div id="unsent" class="banner hide"></div>
   <div id="firstRun" class="banner hide">First time? Set your <b>max heart rate</b> and <b>FTP</b> in Settings so the zones are yours. <button id="goSet1">Open settings</button></div>
 
+  <div class="homegrid">
   <div class="card">
     <h2>1. Connect</h2>
     <div class="row">
@@ -131,12 +188,13 @@ code{background:#0f141b;padding:1px 6px;border-radius:6px;overflow-wrap:anywhere
       <ul class="steps" id="preview"></ul>
     </div>
     <div id="rPane" class="hide">
-      <div class="plans" id="routes"></div>
+      <div class="plans rcards" id="routes"></div>
       <svg class="prof" id="rProfSvg" aria-label="Elevation profile"></svg>
       <p id="rInfo"></p>
       <label class="filebtn">Import GPX route<input type="file" id="gpx" accept=".gpx,application/gpx+xml,application/xml,text/xml"></label>
-      <p class="muted">Real roads: build a route on strava.com (Maps → Create route), open it, choose Export GPX, then import that file here. You get the satellite map and the real hills.</p>
+      <p class="muted">Real roads: build a route on strava.com (Maps → Create route), open it, choose Export GPX, then import that file here. Imported routes ride as a 3D satellite flyover with the real hills.</p>
     </div>
+  </div>
   </div>
 
   <button class="primary big" id="startBtn">Start ride</button>
@@ -165,6 +223,7 @@ code{background:#0f141b;padding:1px 6px;border-radius:6px;overflow-wrap:anywhere
       <div><label for="sFuel">Fuel reminder every (min, 0 = off)</label><input id="sFuel" type="number" inputmode="numeric"></div>
       <div><label for="sAuto">Auto-pause when you stop pedaling</label><select id="sAuto"><option value="1">On</option><option value="0">Off</option></select></div>
       <div><label for="sKg" id="lKg">Rider + bike weight</label><input id="sKg" type="number" inputmode="numeric"></div>
+      <div><label for="sRd">Distance on routes</label><select id="sRd"><option value="auto">Auto: bike's count on flat routes, hill physics on climbs</option><option value="bike">Always the bike's count (matches console)</option><option value="sim">Always hill physics (slower uphill)</option></select></div>
       <div><label for="sSim">Hill feel on routes (experimental: bike changes resistance)</label><select id="sSim"><option value="0">Off</option><option value="1">On</option></select></div>
     </div>
     <p class="muted">Weight sets how fast you climb on routes. If the bike ignores hill feel, use the resistance buttons and watch the grade.</p>
@@ -219,13 +278,14 @@ code{background:#0f141b;padding:1px 6px;border-radius:6px;overflow-wrap:anywhere
     <div class="nx" id="tNext"></div>
   </div>
   <div id="rideRoute" class="hide">
-    <svg class="prof" id="prof" aria-label="Elevation profile"></svg>
     <div id="map" class="hide"></div>
+    <svg id="mini" class="hide" aria-label="Route map"></svg>
+    <svg class="prof" id="prof" aria-label="Elevation profile"></svg>
   </div>
   <div class="tiles">
-    <div class="t" id="tileW"><div class="k">Watts (3s)</div><div class="v" id="vW">0</div></div>
+    <div class="t" id="tileW"><div class="k">Watts · 3s</div><div class="v" id="vW">0</div></div>
     <div class="t" id="tileH"><div class="k" id="kH">Heart rate</div><div class="v" id="vH">--</div></div>
-    <div class="t" id="tileC"><div class="k">Cadence</div><div class="v" id="vC">0</div></div>
+    <div class="t" id="tileC"><div class="k">Cadence · rpm</div><div class="v" id="vC">0</div></div>
   </div>
   <div class="small">
     <div class="t"><div class="k">Time</div><div class="v" id="vT">0:00</div></div>
@@ -235,6 +295,7 @@ code{background:#0f141b;padding:1px 6px;border-radius:6px;overflow-wrap:anywhere
     <div class="t"><div class="k">HR drift</div><div class="v" id="vDr">--</div></div>
   </div>
   <div class="paused hide" id="pausedTxt">PAUSED</div>
+  <button id="fullBtn" class="hide" style="width:100%;margin-top:8px">Tap for full screen</button>
   <div class="ctl">
     <button id="pauseBtn">Pause</button>
     <button id="skipBtn">Skip step</button>
@@ -245,8 +306,11 @@ code{background:#0f141b;padding:1px 6px;border-radius:6px;overflow-wrap:anywhere
 
 <!-- SUMMARY -->
 <div id="summary" class="wrap hide">
-  <div class="bar"><h1>Ride done</h1></div>
-  <div class="card">
+  <div class="bar"><h1><span class="logo"><i></i></span>Ride done</h1><span class="muted" id="sumWhen"></span></div>
+  <div class="hero" id="hero"></div>
+  <div class="stats" id="stats" style="margin-top:10px"></div>
+  <div class="card" style="margin-top:14px">
+    <h2>Send it to Strava</h2>
     <label for="rName">Strava title</label><input id="rName">
     <label for="rDesc">Description</label><input id="rDesc">
     <div class="row" style="margin-top:12px">
@@ -255,10 +319,13 @@ code{background:#0f141b;padding:1px 6px;border-radius:6px;overflow-wrap:anywhere
     </div>
     <p class="muted" id="upMsg"></p>
   </div>
-  <div class="card"><div class="stats" id="stats"></div></div>
-  <div class="card"><h2>Time in heart-rate zones</h2><div id="zones"></div></div>
-  <div class="card"><h2>Aerobic durability</h2><p id="drift"></p></div>
-  <button class="primary big" id="doneBtn">Done</button>
+  <div class="sumgrid">
+    <div class="card"><h2>Power</h2><svg class="chart" id="sumPow" aria-label="Power over time"></svg>
+      <div id="sumRouteBox" class="hide"><h2 style="margin-top:14px">Route</h2><svg class="chart" id="sumProf" aria-label="Route elevation"></svg></div></div>
+    <div class="card"><h2>Time in heart-rate zones</h2><div id="zones"></div>
+      <h2 style="margin-top:16px">Aerobic durability</h2><p id="drift" style="margin:0"></p></div>
+  </div>
+  <button class="primary big" id="doneBtn" style="margin-top:14px">Done</button>
 </div>
 
 <div id="toast" class="hide"></div>
@@ -274,14 +341,15 @@ let toastT;
 function toast(m,ms=4000){const t=$('#toast');t.textContent=m;t.classList.remove('hide');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.add('hide'),ms)}
 
 /* ---------- settings ---------- */
-const DEF={maxHr:0,z2cap:0,ftp:0,units:'imp',fuelMin:30,autoPause:true,cid:'',csec:'',kg:86,sim:false};
+const DEF={maxHr:0,z2cap:0,ftp:0,units:'imp',fuelMin:30,autoPause:true,cid:'',csec:'',kg:86,sim:false,rDist:'auto'};
 let cfg=Object.assign({},DEF,LS.get('r50_cfg',{}));
 const maxHr=()=>cfg.maxHr||170;
 function hrZones(){const m=maxHr();const z=[[.5,.6],[.6,.7],[.7,.8],[.8,.9],[.9,1]].map(([a,b])=>[Math.round(a*m),Math.round(b*m)]);
   if(cfg.z2cap){z[1][1]=cfg.z2cap;z[2][0]=cfg.z2cap}return z}
 function pwrZones(){const f=cfg.ftp;return [[0,.55],[.56,.75],[.76,.9],[.91,1.05],[1.06,1.2],[1.21,1.6]].map(([a,b])=>[Math.round(a*f),Math.round(b*f)])}
 function hrZoneOf(h){const z=hrZones();for(let i=4;i>0;i--)if(h>=z[i][0])return i+1;return 1}
-const ZCOL=['#5d7290','#3aa0ff','#2ecc71','#ffcc33','#ff7a45'];
+const ZCOL=['#5d7290','#3BA8FF','#2ecc71','#FFC53D','#FF5470'];
+const BLUE='#3BA8FF',DOT='#FF8A1F';
 
 /* ---------- workouts ---------- */
 const M=60;
@@ -335,12 +403,14 @@ $('#planOpts').addEventListener('input',()=>{if(sel.id!=='custom')return;const n
   sel.c={wu:n('#cWu',0,60),n:Math.round(n('#cN',1,30)),w:n('#cW',.5,120),tg:$('#cTg').value,r:n('#cR',0,60),cd:n('#cCd',0,60)};LS.set('r50_sel',sel);renderPreview()});
 
 /* ---------- routes ---------- */
+/* LADY BIRD LAKE GPS HOOK: [[lat,lon,ele_m],...] from /workspace/bike-routes/lady-bird-lake-loop.gpx (null = use the approximate flat profile) */
+const LBL_PTS=[[30.2645,-97.77288,145.3],[30.26435,-97.77313,145.6],[30.26439,-97.77328,145.9],[30.26465,-97.77329,146.0],[30.26489,-97.77315,146.2],[30.26509,-97.77295,146.2],[30.26524,-97.77269,146.2],[30.26538,-97.77242,146.3],[30.2655,-97.77214,146.3],[30.26559,-97.77185,146.4],[30.26566,-97.77154,146.5],[30.2657,-97.77124,146.8],[30.26574,-97.77093,147.2],[30.26583,-97.77064,147.5],[30.26604,-97.77048,147.7],[30.2663,-97.77038,147.6],[30.26652,-97.77035,147.4],[30.26675,-97.77042,147.1],[30.26695,-97.77062,146.8],[30.26719,-97.77071,146.5],[30.26746,-97.77074,146.1],[30.26773,-97.77073,145.8],[30.26799,-97.77069,145.4],[30.26826,-97.77063,145.0],[30.26853,-97.77061,144.5],[30.26878,-97.77052,144.0],[30.26899,-97.77034,143.6],[30.2691,-97.77006,143.3],[30.26917,-97.76976,142.9],[30.26923,-97.76945,142.5],[30.26928,-97.76915,142.0],[30.26933,-97.76884,141.4],[30.26935,-97.76853,140.6],[30.26959,-97.7686,139.9],[30.2697,-97.76834,139.1],[30.26969,-97.76805,138.5],[30.26962,-97.76775,137.9],[30.2695,-97.76746,137.4],[30.26936,-97.7672,136.9],[30.26931,-97.7669,136.5],[30.26924,-97.76661,136.0],[30.26917,-97.76636,135.6],[30.2694,-97.76619,135.1],[30.26963,-97.76603,134.7],[30.26986,-97.76587,134.4],[30.27009,-97.76571,134.0],[30.27005,-97.76546,133.7],[30.26994,-97.76517,133.5],[30.26985,-97.76488,133.1],[30.26976,-97.76458,132.8],[30.26968,-97.76429,132.5],[30.26957,-97.764,132.3],[30.26948,-97.76371,132.2],[30.26939,-97.76341,132.3],[30.26928,-97.76313,132.4],[30.26921,-97.76283,132.5],[30.26919,-97.76252,132.5],[30.26919,-97.76221,132.5],[30.26907,-97.76193,132.6],[30.26897,-97.76165,132.6],[30.26883,-97.76137,132.6],[30.2687,-97.7611,132.6],[30.26857,-97.76083,132.6],[30.26843,-97.76056,132.6],[30.26829,-97.7603,132.6],[30.26815,-97.76003,132.6],[30.26803,-97.75975,132.6],[30.26793,-97.75946,132.6],[30.26778,-97.7592,132.6],[30.26763,-97.75894,132.6],[30.26749,-97.75868,132.5],[30.26735,-97.75841,132.5],[30.26723,-97.75813,132.5],[30.26711,-97.75786,132.5],[30.26699,-97.75758,132.5],[30.26692,-97.75728,132.5],[30.26677,-97.75702,132.6],[30.26661,-97.75677,132.6],[30.2665,-97.75649,132.6],[30.26639,-97.7562,133.0],[30.26627,-97.75592,133.2],[30.26618,-97.75563,133.2],[30.26609,-97.75533,133.6],[30.266,-97.75504,133.7],[30.26593,-97.75474,133.8],[30.26586,-97.75443,133.8],[30.2658,-97.75413,133.7],[30.26575,-97.75382,133.8],[30.26574,-97.75351,133.8],[30.26573,-97.7532,133.7],[30.26566,-97.7529,133.6],[30.26554,-97.75262,133.7],[30.26533,-97.75245,133.6],[30.26516,-97.75222,133.6],[30.26502,-97.75195,133.6],[30.26483,-97.75173,133.7],[30.26464,-97.7515,133.8],[30.26453,-97.75121,133.8],[30.26443,-97.75093,133.7],[30.26433,-97.75064,133.6],[30.26424,-97.75034,133.4],[30.26442,-97.75017,133.2],[30.26455,-97.74994,133.0],[30.26447,-97.74964,132.9],[30.26438,-97.74935,132.9],[30.26431,-97.74905,132.9],[30.26425,-97.74874,133.0],[30.26412,-97.74851,133.1],[30.26397,-97.74827,133.3],[30.26386,-97.74798,133.4],[30.26373,-97.74771,133.5],[30.26368,-97.74741,133.7],[30.26367,-97.74709,133.8],[30.26362,-97.74679,133.9],[30.2635,-97.74651,133.9],[30.26336,-97.74624,134.0],[30.26324,-97.74597,133.9],[30.26313,-97.74568,133.8],[30.26298,-97.74542,133.7],[30.2628,-97.7452,133.7],[30.26264,-97.74496,133.6],[30.2625,-97.74469,133.6],[30.26236,-97.74442,133.6],[30.26219,-97.74417,133.8],[30.26203,-97.74393,134.0],[30.26186,-97.74368,134.1],[30.2617,-97.74343,134.1],[30.26151,-97.74321,134.0],[30.2613,-97.74301,133.9],[30.2611,-97.74281,133.9],[30.26094,-97.74256,133.9],[30.26083,-97.74228,134.0],[30.26078,-97.74197,134.0],[30.26072,-97.74167,134.2],[30.26064,-97.74137,134.5],[30.26048,-97.74113,134.8],[30.26021,-97.74108,135.1],[30.25995,-97.74108,135.3],[30.2597,-97.74096,135.6],[30.25944,-97.74094,135.8],[30.25917,-97.74093,136.1],[30.2589,-97.74092,136.4],[30.25863,-97.74093,136.5],[30.25836,-97.74094,136.6],[30.25809,-97.74093,136.6],[30.25783,-97.74088,136.5],[30.25759,-97.74072,136.4],[30.25736,-97.74056,136.3],[30.2571,-97.74052,136.2],[30.25684,-97.74045,136.2],[30.25659,-97.74033,136.1],[30.25634,-97.74022,135.9],[30.25608,-97.74012,135.8],[30.25582,-97.74003,135.6],[30.25554,-97.73992,134.8],[30.25529,-97.73981,134.4],[30.25502,-97.73974,134.0],[30.25478,-97.73961,133.7],[30.25454,-97.73947,133.3],[30.25431,-97.73931,133.1],[30.25414,-97.73907,132.8],[30.25393,-97.73888,132.6],[30.25368,-97.73876,132.4],[30.25345,-97.7386,132.2],[30.25325,-97.7384,132.3],[30.25306,-97.73817,132.1],[30.25289,-97.73793,132.1],[30.25271,-97.7377,132.1],[30.25255,-97.73746,132.1],[30.25245,-97.73718,132.1],[30.25249,-97.73718,132.1],[30.25227,-97.73701,132.1],[30.25207,-97.7368,132.1],[30.25187,-97.73659,132.1],[30.25174,-97.73632,132.1],[30.25164,-97.73603,132.1],[30.2515,-97.73577,132.1],[30.25131,-97.73555,132.1],[30.25116,-97.73532,132.1],[30.2511,-97.73501,132.1],[30.25097,-97.73473,132.1],[30.25087,-97.73445,132.0],[30.25078,-97.73415,132.0],[30.25069,-97.73386,131.9],[30.2506,-97.73356,131.9],[30.2505,-97.73327,131.9],[30.2504,-97.73299,131.8],[30.25027,-97.73271,131.8],[30.25014,-97.73244,131.7],[30.25002,-97.73216,131.7],[30.24987,-97.7319,131.7],[30.24973,-97.73163,131.7],[30.24961,-97.73135,131.7],[30.24948,-97.73108,131.7],[30.24937,-97.73079,131.6],[30.24927,-97.7305,131.6],[30.24917,-97.73021,131.6],[30.24914,-97.7299,131.6],[30.24909,-97.7296,131.6],[30.24901,-97.7293,131.6],[30.24887,-97.72903,131.6],[30.24873,-97.72877,131.6],[30.2486,-97.72849,131.7],[30.24849,-97.72821,131.7],[30.24841,-97.72791,131.7],[30.24834,-97.72761,131.7],[30.2482,-97.72733,131.8],[30.24803,-97.72708,131.8],[30.24787,-97.72683,131.9],[30.24775,-97.72655,131.9],[30.24767,-97.72626,131.9],[30.24781,-97.72599,132.0],[30.24795,-97.72573,132.1],[30.248,-97.72543,132.1],[30.24793,-97.72512,132.2],[30.24784,-97.72483,132.3],[30.24768,-97.72467,132.3],[30.24742,-97.72461,132.4],[30.24719,-97.72447,132.4],[30.2471,-97.72417,132.5],[30.24715,-97.72388,132.5],[30.24723,-97.72358,132.6],[30.24732,-97.72329,132.7],[30.24742,-97.723,132.8],[30.24756,-97.72274,132.9],[30.2477,-97.72246,133.0],[30.2478,-97.72218,133.2],[30.24789,-97.72188,133.3],[30.24803,-97.72163,133.4],[30.24822,-97.7214,133.5],[30.2484,-97.72117,133.7],[30.24862,-97.721,133.8],[30.24887,-97.72089,133.8],[30.24911,-97.72075,133.8],[30.24926,-97.72049,133.8],[30.24941,-97.72023,133.7],[30.24959,-97.72,133.7],[30.24974,-97.71974,133.6],[30.24985,-97.71946,133.5],[30.25,-97.7192,133.5],[30.25021,-97.71902,133.4],[30.25034,-97.71881,133.4],[30.25036,-97.7185,133.2],[30.25037,-97.71818,133.1],[30.2504,-97.71787,132.9],[30.25045,-97.71757,132.7],[30.25053,-97.71727,132.5],[30.25058,-97.71696,132.3],[30.25063,-97.71665,132.1],[30.25064,-97.71634,131.9],[30.25064,-97.71603,131.8],[30.25064,-97.71572,131.6],[30.25064,-97.71541,131.6],[30.25066,-97.71509,131.6],[30.25064,-97.71478,131.7],[30.25052,-97.71452,131.7],[30.25029,-97.71437,131.8],[30.25004,-97.71425,131.9],[30.24979,-97.71413,131.9],[30.24954,-97.71401,132.0],[30.24928,-97.71395,132.1],[30.24909,-97.71399,132.2],[30.24892,-97.7141,132.3],[30.24865,-97.71412,132.4],[30.24838,-97.71414,132.5],[30.24812,-97.71422,132.6],[30.24789,-97.71437,132.8],[30.24764,-97.71449,132.9],[30.24747,-97.71473,133.0],[30.24726,-97.71492,133.0],[30.24702,-97.71505,133.0],[30.24676,-97.71512,133.0],[30.2465,-97.7152,132.9],[30.24626,-97.71534,132.8],[30.24605,-97.71554,132.8],[30.24586,-97.71576,132.7],[30.24567,-97.71598,132.7],[30.24544,-97.71614,132.7],[30.2452,-97.71629,132.6],[30.24496,-97.71642,132.7],[30.2447,-97.71649,132.7],[30.24443,-97.71647,132.8],[30.24416,-97.71651,132.9],[30.2439,-97.71659,133.0],[30.2437,-97.71678,133.0],[30.24356,-97.71705,133.1],[30.24353,-97.71736,133.0],[30.24351,-97.71766,133.0],[30.24345,-97.71797,133.0],[30.24344,-97.71828,133.0],[30.24344,-97.71859,133.1],[30.24337,-97.71889,133.1],[30.24341,-97.7192,133.2],[30.2435,-97.71949,133.3],[30.2436,-97.71978,133.4],[30.24372,-97.72005,133.4],[30.24388,-97.72031,133.4],[30.24403,-97.72056,133.4],[30.2441,-97.72086,133.4],[30.24416,-97.72117,133.3],[30.24424,-97.72146,133.2],[30.24438,-97.72173,133.0],[30.24451,-97.72201,132.9],[30.24463,-97.72228,132.7],[30.24483,-97.7225,132.5],[30.24504,-97.7227,132.4],[30.24524,-97.7229,132.4],[30.24542,-97.72312,132.4],[30.24546,-97.72343,132.4],[30.24542,-97.72374,132.5],[30.24539,-97.72396,132.7],[30.24538,-97.72427,132.9],[30.24537,-97.72459,133.2],[30.24537,-97.7249,133.5],[30.24536,-97.72521,133.7],[30.2454,-97.72552,133.9],[30.24543,-97.72583,133.9],[30.24548,-97.72614,133.9],[30.24551,-97.72644,133.9],[30.24545,-97.72674,133.9],[30.24534,-97.72702,133.8],[30.24528,-97.72733,133.8],[30.24508,-97.72754,133.8],[30.24512,-97.7275,133.9],[30.24529,-97.72727,133.9],[30.24535,-97.72697,133.9],[30.24548,-97.72669,133.8],[30.24567,-97.72671,133.7],[30.24578,-97.72699,133.7],[30.2459,-97.72727,133.7],[30.24609,-97.72748,133.7],[30.24633,-97.72762,133.6],[30.24636,-97.72792,133.4],[30.24632,-97.72822,133.0],[30.24638,-97.72852,132.3],[30.24649,-97.7288,131.9],[30.2466,-97.72909,131.7],[30.24672,-97.72937,131.5],[30.24684,-97.72964,131.3],[30.24695,-97.72993,131.3],[30.24705,-97.73022,131.2],[30.24718,-97.73049,131.2],[30.24741,-97.73065,131.2],[30.24762,-97.73084,131.2],[30.24774,-97.73111,131.2],[30.24789,-97.73137,131.2],[30.24804,-97.73162,131.3],[30.24819,-97.73188,131.4],[30.24833,-97.73215,131.6],[30.24843,-97.73244,131.8],[30.24853,-97.73273,131.9],[30.24865,-97.73301,131.8],[30.24881,-97.73326,131.7],[30.24892,-97.73354,131.6],[30.24898,-97.73384,131.6],[30.24896,-97.73415,131.6],[30.24899,-97.73446,131.6],[30.2491,-97.73475,131.7],[30.24903,-97.735,131.8],[30.24907,-97.73515,132.0],[30.24933,-97.73521,132.1],[30.2496,-97.73526,132.1],[30.24986,-97.73532,132.1],[30.25013,-97.73538,132.1],[30.25039,-97.73544,132.1],[30.25066,-97.7355,132.1],[30.25092,-97.73556,132.0],[30.25119,-97.73561,132.0],[30.25145,-97.73567,132.0],[30.25129,-97.73554,132.1],[30.2513,-97.73554,132.1],[30.25144,-97.73567,132.0],[30.25118,-97.73561,131.9],[30.25091,-97.73555,132.0],[30.25065,-97.7355,132.1],[30.25038,-97.73544,132.1],[30.25012,-97.73538,132.1],[30.24985,-97.73532,132.1],[30.24959,-97.73526,132.1],[30.24932,-97.7352,132.0],[30.24906,-97.73515,131.9],[30.24904,-97.73499,131.8],[30.2492,-97.73494,131.7],[30.24935,-97.7352,131.7],[30.24954,-97.73542,131.9],[30.24977,-97.73558,132.0],[30.24989,-97.73586,132.1],[30.24998,-97.73616,132.2],[30.25008,-97.73644,132.4],[30.25022,-97.73671,132.5],[30.25034,-97.73699,132.4],[30.25047,-97.73727,132.2],[30.25057,-97.73755,132.0],[30.25057,-97.73786,131.9],[30.25066,-97.73815,131.8],[30.25078,-97.73843,131.7],[30.25097,-97.73864,131.7],[30.25104,-97.73894,131.7],[30.25117,-97.7392,131.7],[30.25128,-97.73949,131.7],[30.25142,-97.73975,131.7],[30.25162,-97.73997,131.7],[30.25182,-97.74018,131.7],[30.25202,-97.74038,131.7],[30.25228,-97.74046,131.6],[30.25252,-97.7406,131.5],[30.25274,-97.74077,131.5],[30.25296,-97.74095,131.6],[30.25319,-97.74112,131.6],[30.25342,-97.74128,131.6],[30.25365,-97.74144,131.6],[30.25389,-97.74159,131.7],[30.25411,-97.74176,131.8],[30.25435,-97.7419,131.9],[30.25456,-97.7421,132.0],[30.25466,-97.74239,132.1],[30.25482,-97.7426,132.2],[30.25506,-97.74276,132.3],[30.25532,-97.74275,132.4],[30.25559,-97.74277,132.5],[30.25586,-97.7428,132.6],[30.25613,-97.74286,132.8],[30.25639,-97.7429,132.9],[30.25666,-97.74295,133.1],[30.25693,-97.743,133.3],[30.2572,-97.74303,133.4],[30.25746,-97.74306,133.5],[30.25773,-97.74312,133.5],[30.25799,-97.74319,133.4],[30.25825,-97.74328,133.4],[30.2585,-97.74339,133.4],[30.25876,-97.74349,133.3],[30.25901,-97.74361,133.1],[30.25926,-97.74372,133.0],[30.25949,-97.74388,133.0],[30.25972,-97.74405,133.0],[30.25994,-97.74423,132.9],[30.26014,-97.74444,132.9],[30.26033,-97.74465,132.9],[30.26048,-97.74492,132.8],[30.26063,-97.74518,132.8],[30.26071,-97.74547,132.8],[30.26081,-97.74576,132.7],[30.26093,-97.74604,132.6],[30.26103,-97.74633,132.5],[30.26114,-97.74661,132.5],[30.26121,-97.74691,132.4],[30.2613,-97.74721,132.3],[30.26138,-97.74751,132.2],[30.26145,-97.74781,132.1],[30.26165,-97.74799,132.1],[30.26187,-97.74817,132.0],[30.262,-97.74845,132.0],[30.26207,-97.74874,132.0],[30.26214,-97.74902,132.0],[30.26237,-97.74918,131.9],[30.26255,-97.7494,131.9],[30.26268,-97.74968,131.9],[30.26279,-97.74997,131.9],[30.26287,-97.75026,132.0],[30.26299,-97.75054,132.0],[30.2631,-97.75082,132.0],[30.26322,-97.75111,132.1],[30.26333,-97.75139,132.2],[30.26338,-97.7517,132.2],[30.26343,-97.752,132.3],[30.26359,-97.75225,132.3],[30.26375,-97.75251,132.4],[30.26386,-97.75279,132.6],[30.26392,-97.75309,132.7],[30.26394,-97.7534,132.8],[30.26397,-97.75371,132.8],[30.26397,-97.75402,132.9],[30.26389,-97.75432,132.9],[30.26388,-97.75463,132.9],[30.26387,-97.75494,132.9],[30.2641,-97.75507,132.9],[30.26427,-97.75531,132.9],[30.26437,-97.75559,132.9],[30.26449,-97.75588,132.9],[30.2646,-97.75616,132.9],[30.26472,-97.75644,132.9],[30.26482,-97.75663,132.9],[30.26499,-97.75688,133.0],[30.26509,-97.75717,133.0],[30.2652,-97.75745,133.2],[30.26534,-97.75772,133.3],[30.26548,-97.75798,133.5],[30.26562,-97.75825,133.6],[30.26575,-97.75853,133.7],[30.26586,-97.75881,133.7],[30.266,-97.75907,133.8],[30.26611,-97.75936,133.9],[30.26619,-97.75965,134.1],[30.2663,-97.75994,134.2],[30.26642,-97.76022,134.4],[30.26654,-97.7605,134.5],[30.26666,-97.76078,134.7],[30.2667,-97.76107,134.8],[30.2666,-97.76136,134.8],[30.26648,-97.76164,134.9],[30.26636,-97.76191,135.0],[30.26622,-97.76219,135.1],[30.26608,-97.76245,135.3],[30.26594,-97.76272,135.4],[30.26582,-97.763,135.4],[30.26569,-97.76327,135.3],[30.26556,-97.76354,135.4],[30.26542,-97.76381,135.5],[30.26534,-97.76409,135.6],[30.26556,-97.76426,135.7],[30.26565,-97.76451,135.8],[30.26557,-97.7648,136.0],[30.26547,-97.7651,136.2],[30.26535,-97.76535,136.4],[30.26513,-97.76552,136.6],[30.26509,-97.76581,136.8],[30.26511,-97.76612,136.9],[30.26507,-97.76641,137.1],[30.26488,-97.76663,137.3],[30.26477,-97.7669,137.5],[30.26471,-97.7672,137.7],[30.26468,-97.76751,137.9],[30.26466,-97.76783,137.9],[30.26463,-97.76814,137.9],[30.2646,-97.76845,138.0],[30.26458,-97.76876,138.1],[30.26455,-97.76907,138.2],[30.26448,-97.76931,138.3],[30.26445,-97.76962,138.3],[30.26442,-97.76993,138.5],[30.2644,-97.77024,138.5],[30.26438,-97.77036,138.5],[30.2643,-97.77064,138.5],[30.2643,-97.77096,138.4],[30.26432,-97.77127,138.4],[30.26432,-97.77158,138.3],[30.26432,-97.77189,138.2],[30.26441,-97.77218,138.2],[30.26458,-97.77242,138.2],[30.26455,-97.77269,138.2],[30.2645,-97.77288,138.2]];
 function rollers(){const pat=[30,45,-35,-40,20,60,-50,-25,15,-20,40,-40],k=[[0,400]];let e=400;for(let i=1;i<=40;i++){e+=pat[(i-1)%pat.length];k.push([i*0.8,e])}return k}
 const BUILT=[
  {id:'b-alpe',name:"Alpe d'Huez",note:'Tour de France climb · 21 hairpins · approximate profile',k:[[0,744],[1,840],[2,950],[3,1040],[4,1120],[5,1200],[6,1290],[7,1370],[8,1450],[9,1530],[10,1600],[11,1670],[12,1740],[13,1790],[13.8,1815]]},
  {id:'b-vent',name:'Mont Ventoux from Bédoin',note:'Tour de France climb · the Giant of Provence · approximate profile',k:[[0,300],[2,370],[4,450],[5.5,520],[7,640],[9,830],[11,1010],[13,1200],[15,1380],[15.7,1440],[17,1520],[19,1680],[20.5,1810],[21.5,1910]]},
  {id:'b-tour',name:'Col du Tourmalet from Luz',note:'Tour de France climb · Pyrenees · approximate profile',k:[[0,711],[3,900],[6,1120],[9,1330],[12,1560],[14,1700],[16,1860],[18,2010],[19,2115]]},
- {id:'b-lbl',name:'Lady Bird Lake loop',note:'Austin · flat, about 10 mi · approximate profile. Import a GPX for the real map.',k:[[0,140],[2,142],[4,138],[6,145],[8,140],[10,143],[12,139],[14,141],[16.1,140]]},
+ {id:'b-lbl',name:'Lady Bird Lake loop',note:LBL_PTS?'Austin · Ann and Roy Butler Hike-and-Bike Trail · real GPS route with map and 3D view':'Austin · flat, about 10 mi · approximate profile. Import a GPX for the real map.',k:[[0,140],[2,142],[4,138],[6,145],[8,140],[10,143],[12,139],[14,141],[16.1,140]],pts:LBL_PTS},
  {id:'b-hc',name:'Hill Country rollers',note:'Practice profile, not a real road · 20 mi of short 3–9% pitches',k:rollers()}
 ];
 const built={};
@@ -348,7 +418,7 @@ function fromKnots(k){const tot=k[k.length-1][0]*1000,d=[],e=[];let j=0;
   for(let x=0;x<=tot+1;x+=100){const xx=Math.min(x,tot);while(j<k.length-2&&k[j+1][0]*1000<xx)j++;
     const a=k[j],b=k[j+1],f=(xx-a[0]*1000)/((b[0]-a[0])*1000);d.push(xx);e.push(a[1]+(b[1]-a[1])*f)}
   return {d,e,ll:null}}
-function allRoutes(){return [...BUILT.map(b=>built[b.id]||(built[b.id]=Object.assign({},b,fromKnots(b.k)))),...LS.get('r50_routes',[])]}
+function allRoutes(){return [...BUILT.map(b=>built[b.id]||(built[b.id]=Object.assign({},b,b.pts?ptsToRoute(b.pts):fromKnots(b.k)))),...LS.get('r50_routes',[])]}
 const getRoute=id=>allRoutes().find(r=>r.id===id)||allRoutes()[0];
 function idxAt(r,x){const d=r.d;let lo=0,hi=d.length-1;if(x<=0)return 0;if(x>=d[hi])return hi-1;while(hi-lo>1){const m=(lo+hi)>>1;if(d[m]<=x)lo=m;else hi=m}return lo}
 function eleAt(r,x){const i=idxAt(r,x),d=r.d,e=r.e;if(i>=d.length-1)return e[e.length-1];const f=d[i+1]>d[i]?(x-d[i])/(d[i+1]-d[i]):0;return e[i]+(e[i+1]-e[i])*Math.min(1,Math.max(0,f))}
@@ -357,39 +427,70 @@ function llAt(r,x){if(!r.ll)return null;const i=idxAt(r,x),d=r.d,ll=r.ll;if(i>=l
 function routeStats(r){const tot=r.d[r.d.length-1];let gain=0,maxG=0,prev=eleAt(r,0);
   for(let x=100;x<=tot;x+=100){const e=eleAt(r,x);if(e>prev)gain+=e-prev;prev=e;maxG=Math.max(maxG,gradeAt(r,x))}return {tot,gain,maxG}}
 function hav(a,b){const R6=6371000,t=Math.PI/180,dl=(b[0]-a[0])*t,dn=(b[1]-a[1])*t,s=Math.sin(dl/2)**2+Math.cos(a[0]*t)*Math.cos(b[0]*t)*Math.sin(dn/2)**2;return 2*R6*Math.asin(Math.sqrt(s))}
+function ptsToRoute(raw){
+  let tot=0;const all=raw.map((p,i)=>{if(i)tot+=hav(raw[i-1],p);return [p[0],p[1],isFinite(p[2])?p[2]:0,tot]});
+  const step=Math.max(10,tot/4000),ll=[],d=[],e=[];let last=-1e9;
+  for(const p of all)if(p[3]-last>=step||p===all[all.length-1]){ll.push([+p[0].toFixed(6),+p[1].toFixed(6)]);d.push(Math.round(p[3]));e.push(Math.round(p[2]*10)/10);last=p[3]}
+  return {ll,d,e}}
 function parseGpx(txt,fname){
   const doc=new DOMParser().parseFromString(txt,'application/xml');
   let pts=[...doc.getElementsByTagName('trkpt')];if(!pts.length)pts=[...doc.getElementsByTagName('rtept')];
   const raw=pts.map(p=>{const el=p.getElementsByTagName('ele')[0];return [+p.getAttribute('lat'),+p.getAttribute('lon'),el?parseFloat(el.textContent):NaN]}).filter(p=>isFinite(p[0])&&isFinite(p[1]));
   if(raw.length<2)throw new Error('No track points found in that file.');
   const noEle=raw.every(p=>!isFinite(p[2]));
-  let tot=0;const all=raw.map((p,i)=>{if(i)tot+=hav(raw[i-1],p);return [p[0],p[1],isFinite(p[2])?p[2]:0,tot]});
-  const step=Math.max(10,tot/4000),ll=[],d=[],e=[];let last=-1e9;
-  for(const p of all)if(p[3]-last>=step||p===all[all.length-1]){ll.push([+p[0].toFixed(6),+p[1].toFixed(6)]);d.push(Math.round(p[3]));e.push(Math.round(p[2]*10)/10);last=p[3]}
+  const {ll,d,e}=ptsToRoute(raw);
   const n=doc.getElementsByTagName('name')[0];
   return {id:'g-'+Date.now(),name:((n&&n.textContent.trim())||fname.replace(/\.gpx$/i,'')).slice(0,60),note:noEle?'Imported · no elevation in file, rides flat':'Imported GPX',ll,d,e,imp:true}}
 const distTxt=m=>cfg.units==='imp'?(m/1609.344).toFixed(1)+' mi':(m/1000).toFixed(1)+' km';
 const eleTxt=m=>cfg.units==='imp'?Math.round(m*3.28084).toLocaleString()+' ft':Math.round(m).toLocaleString()+' m';
-function drawProfile(svg,r,pos){
+function drawProfile(svg,r,pos,o={}){
   const W=svg.clientWidth||300,H=svg.clientHeight||120,tot=r.d[r.d.length-1],n=Math.min(300,Math.max(2,Math.floor(W/2)));
   const es=[];for(let i=0;i<=n;i++)es.push(eleAt(r,tot*i/n));
-  const lo=Math.min(...es),hi=Math.max(...es),span=Math.max(30,hi-lo),pad=8;
+  const lo=Math.min(...es),hi=Math.max(...es),span=Math.max(30,hi-lo),pad=o.spark?4:10;
   const y=v=>H-pad-(v-lo)/span*(H-2*pad),x=i=>i/n*W;
   const line=es.map((v,i)=>`${x(i).toFixed(1)},${y(v).toFixed(1)}`).join(' ');
-  let mk='';if(pos!=null){const px=Math.min(1,pos/tot)*W,py=y(eleAt(r,pos));mk=`<line x1="${px}" x2="${px}" y1="0" y2="${H}" stroke="#ffcc33" stroke-width="2"/><circle cx="${px}" cy="${py}" r="7" fill="#ffcc33" stroke="#0b0f14" stroke-width="2"/>`}
+  const gid='g'+(svg.id||Math.random().toString(36).slice(2));
+  let done='',mk='';
+  if(pos!=null){const px=Math.min(1,pos/tot)*W,py=y(eleAt(r,pos)),k=Math.min(n,Math.floor(Math.min(1,pos/tot)*n));
+    const pts=es.slice(0,k+1).map((v,i)=>`${x(i).toFixed(1)},${y(v).toFixed(1)}`).join(' ');
+    done=`<polygon points="0,${H} ${pts} ${px.toFixed(1)},${py.toFixed(1)} ${px.toFixed(1)},${H}" fill="${BLUE}55"/>`;
+    mk=`<line x1="${px}" x2="${px}" y1="0" y2="${H}" stroke="${DOT}" stroke-width="2" stroke-dasharray="4 4" opacity=".7"/><circle cx="${px}" cy="${py}" r="14" fill="${DOT}" opacity=".25"/><circle cx="${px}" cy="${py}" r="8" fill="${DOT}" stroke="#fff" stroke-width="2.5"/>`}
+  svg.setAttribute('viewBox',`0 0 ${W} ${H}`);svg.setAttribute('preserveAspectRatio','none');
+  svg.innerHTML=`<defs><linearGradient id="${gid}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${BLUE}" stop-opacity=".38"/><stop offset="1" stop-color="${BLUE}" stop-opacity=".04"/></linearGradient></defs><polygon points="0,${H} ${line} ${W},${H}" fill="url(#${gid})"/>${done}<polyline points="${line}" fill="none" stroke="${BLUE}" stroke-width="${o.spark?2:3}" stroke-linejoin="round" vector-effect="non-scaling-stroke"/>${mk}`}
+/* 2D route map (top-down): blue line, ridden part brighter, orange dot = you */
+function drawTrack(svg,r,pos){
+  if(!r||!r.ll){svg.innerHTML='';return}
+  const W=svg.clientWidth||200,H=svg.clientHeight||200,key=r.id+'|'+r.name+'|'+W+'x'+H;
+  if(svg._key!==key){const ll=r.ll,c=Math.cos(ll[0][0]*Math.PI/180),stp=Math.max(1,Math.floor(ll.length/600));
+    let x0=1e9,x1=-1e9,y0=1e9,y1=-1e9;const P=[];
+    for(let i=0;i<ll.length;i+=stp){const X=ll[i][1]*c,Y=-ll[i][0];P.push([X,Y,r.d[i]]);x0=Math.min(x0,X);x1=Math.max(x1,X);y0=Math.min(y0,Y);y1=Math.max(y1,Y)}
+    const L=ll.length-1;if((L%stp)!==0)P.push([ll[L][1]*c,-ll[L][0],r.d[L]]);
+    const pad=14,s=Math.min((W-2*pad)/Math.max(1e-9,x1-x0),(H-2*pad)/Math.max(1e-9,y1-y0)),ox=(W-(x1-x0)*s)/2,oy=(H-(y1-y0)*s)/2;
+    const pr=(X,Y)=>[ox+(X-x0)*s,oy+(Y-y0)*s];
+    svg._pts=P.map(p=>[...pr(p[0],p[1]),p[2]]);svg._pr=(lat,lon)=>pr(lon*c,-lat);svg._key=key}
+  const pts=svg._pts,all=pts.map(p=>p[0].toFixed(1)+','+p[1].toFixed(1)).join(' ');
+  let done='',mk='';
+  if(pos!=null){const q=llAt(r,pos),[px,py]=svg._pr(q[0],q[1]);
+    const dn=pts.filter(p=>p[2]<=pos).map(p=>p[0].toFixed(1)+','+p[1].toFixed(1));dn.push(px.toFixed(1)+','+py.toFixed(1));
+    done=`<polyline points="${dn.join(' ')}" fill="none" stroke="#9fd4ff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>`;
+    mk=`<circle cx="${px}" cy="${py}" r="13" fill="${DOT}" opacity=".28"/><circle cx="${px}" cy="${py}" r="7" fill="${DOT}" stroke="#fff" stroke-width="2.5"/>`}
+  const s0=pts[0];
   svg.setAttribute('viewBox',`0 0 ${W} ${H}`);
-  svg.innerHTML=`<polygon points="0,${H} ${line} ${W},${H}" fill="#2ecc7133"/><polyline points="${line}" fill="none" stroke="#2ecc71" stroke-width="2"/>${mk}`}
+  svg.innerHTML=`<polyline points="${all}" fill="none" stroke="${BLUE}" stroke-opacity=".35" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/><polyline points="${all}" fill="none" stroke="${BLUE}" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>${done}<circle cx="${s0[0]}" cy="${s0[1]}" r="5" fill="#070b11" stroke="${BLUE}" stroke-width="2.5"/>${mk}`}
+function climbed(rt,x){let up=0,prev=rt.e[0];for(let i=1;i<rt.d.length&&rt.d[i]<=x;i++){if(rt.e[i]>prev)up+=rt.e[i]-prev;prev=rt.e[i]}return up}
 function solveSpeed(P,g,m){ // m/s from watts on a grade
   const th=Math.atan(g/100),F=m*9.81*(0.005*Math.cos(th)+Math.sin(th)),A=0.5*0.32*1.2;
   const f=v=>A*v*v*v+F*v-P;if(P<=0&&F>=0)return 0;let lo=0.01,hi=30;if(f(lo)>0)return 0;
   for(let i=0;i<40;i++){const mid=(lo+hi)/2;if(f(mid)>0)hi=mid;else lo=mid}return lo}
 function renderRoutes(){
   const rs=allRoutes();if(!rs.some(r=>r.id===sel.route))sel.route=rs[0].id;
-  $('#routes').innerHTML=rs.map(r=>`<button class="plan${r.id===sel.route?' sel':''}" data-rid="${r.id}"><b></b><span></span></button>`).join('');
-  [...$('#routes').children].forEach((b,i)=>{b.querySelector('b').textContent=rs[i].name;b.querySelector('span').textContent=distTxt(rs[i].d[rs[i].d.length-1])+(rs[i].ll?' · map':'')});
+  $('#routes').innerHTML=rs.map(r=>`<button class="plan rcard${r.id===sel.route?' sel':''}" data-rid="${r.id}"><div class="top"><b></b>${r.ll?'<span class="tag">MAP · 3D</span>':''}</div><div class="nums"><div><em class="n1"></em><small>distance</small></div><div><em class="n2"></em><small>climb</small></div><div><em class="n3"></em><small>steepest</small></div></div><svg class="spark" aria-hidden="true"></svg></button>`).join('');
+  [...$('#routes').children].forEach((b,i)=>{const r=rs[i],s=routeStats(r);b.querySelector('b').textContent=r.name;
+    b.querySelector('.n1').textContent=distTxt(s.tot);b.querySelector('.n2').textContent=eleTxt(s.gain);b.querySelector('.n3').textContent=s.maxG.toFixed(0)+'%';
+    drawProfile(b.querySelector('svg'),r,null,{spark:true})});
   const r=getRoute(sel.route),s=routeStats(r);drawProfile($('#rProfSvg'),r,null);
   const info=$('#rInfo');info.innerHTML='';
-  info.append(`${distTxt(s.tot)} · climbing ${eleTxt(s.gain)} · steepest ${s.maxG.toFixed(0)}%`);
+  info.append(`${r.name}: ${distTxt(s.tot)} · climbing ${eleTxt(s.gain)} · steepest ${s.maxG.toFixed(0)}%`);
   const nt=document.createElement('div');nt.className='muted';nt.textContent=r.note||'';info.append(nt);
   if(r.imp){const del=document.createElement('button');del.textContent='Remove this route';del.style.marginTop='8px';
     del.onclick=()=>{LS.set('r50_routes',LS.get('r50_routes',[]).filter(x=>x.id!==r.id));sel.route=BUILT[0].id;LS.set('r50_sel',sel);renderRoutes()};info.append(del)}
@@ -402,27 +503,44 @@ $('#gpx').addEventListener('change',async e=>{const f=e.target.files[0];e.target
   try{const r=parseGpx(await f.text(),f.name);const list=LS.get('r50_routes',[]);list.push(r);
     if(!LS.set('r50_routes',list)){toast('Not enough phone storage for that route.');return}
     sel.route=r.id;LS.set('r50_sel',sel);renderRoutes();toast(`Imported: ${r.name}`)}catch(err){toast('Could not read GPX: '+err.message,6000)}});
-new ResizeObserver(()=>{if(sel.mode==='r'&&!$('#rPane').classList.contains('hide'))drawProfile($('#rProfSvg'),getRoute(sel.route),null)}).observe($('#rProfSvg'));
+new ResizeObserver(()=>{if(sel.mode==='r'&&!$('#rPane').classList.contains('hide'))renderRoutes()}).observe($('#rProfSvg'));
 
-/* map (loaded only for routes with GPS) */
+/* 3D flyover (loaded only for routes with GPS): satellite imagery draped on real terrain */
 let map=null,mapDot=null;
-function loadLeaflet(){return new Promise((ok,no)=>{if(window.L&&window.L.map)return ok();
-  const c=document.createElement('link');c.rel='stylesheet';c.href='https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css';document.head.appendChild(c);
-  const s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js';s.onload=ok;s.onerror=no;document.head.appendChild(s)})}
+const GLV='4.7.1';
+const STYLE={version:8,
+  sources:{sat:{type:'raster',tiles:['https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}'],tileSize:256,maxzoom:19,attribution:'Imagery © Esri, Maxar, Earthstar Geographics'},
+    dem:{type:'raster-dem',tiles:['https://s3.amazonaws.com/elevation-tiles-prod/terrarium/{z}/{x}/{y}.png'],encoding:'terrarium',tileSize:256,maxzoom:14,attribution:'Terrain © Mapzen, AWS Open Data'}},
+  layers:[{id:'bg',type:'background',paint:{'background-color':'#5b7fa8'}},{id:'sat',type:'raster',source:'sat'}],
+  terrain:{source:'dem',exaggeration:1.4}};
+function loadGL(){return new Promise((ok,no)=>{if(window.maplibregl)return ok();
+  const c=document.createElement('link');c.rel='stylesheet';c.href=`https://unpkg.com/maplibre-gl@${GLV}/dist/maplibre-gl.css`;document.head.appendChild(c);
+  const s=document.createElement('script');s.src=`https://unpkg.com/maplibre-gl@${GLV}/dist/maplibre-gl.js`;s.onload=ok;s.onerror=no;document.head.appendChild(s)})}
+function brg(r,x){const tot=r.d[r.d.length-1],a=llAt(r,x),b=llAt(r,Math.min(x+150,tot));
+  if(!a||!b||(a[0]===b[0]&&a[1]===b[1]))return map?map.getBearing():0;
+  const t=Math.PI/180,dl=(b[1]-a[1])*t,y=Math.sin(dl)*Math.cos(b[0]*t),xx=Math.cos(a[0]*t)*Math.sin(b[0]*t)-Math.sin(a[0]*t)*Math.cos(b[0]*t)*Math.cos(dl);
+  return (Math.atan2(y,xx)/t+360)%360}
+function closeMap(){if(map){try{map.remove()}catch(e){}map=null;mapDot=null}$('#ride').classList.remove('scenic');$('#rideRoute').classList.remove('nomap');$('#mini').classList.add('hide')}
 async function initMap(r){
-  const box=$('#map');if(map){map.remove();map=null}
+  const box=$('#map');closeMap();
   if(!r.ll){box.classList.add('hide');return}
-  box.classList.remove('hide');
-  try{await loadLeaflet()}catch(e){box.classList.add('hide');return}
-  const Lf=window.L;map=Lf.map(box,{zoomControl:false,attributionControl:true});
-  Lf.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',{maxZoom:18,attribution:'Imagery © Esri'}).addTo(map);
-  const pl=Lf.polyline(r.ll,{color:'#ffcc33',weight:4,opacity:.9}).addTo(map);map.fitBounds(pl.getBounds(),{padding:[20,20]});
-  mapDot=Lf.circleMarker(r.ll[0],{radius:9,color:'#0b0f14',weight:3,fillColor:'#2ecc71',fillOpacity:1}).addTo(map);
-  setTimeout(()=>{if(map){map.invalidateSize();map.setView(r.ll[0],15)}},300)}
-function updMap(r,x){if(!map||!mapDot)return;const p=llAt(r,x);if(!p)return;mapDot.setLatLng(p);if(R&&R.el%3===0)map.panTo(p,{animate:true,duration:1})}
+  box.classList.remove('hide');$('#ride').classList.add('scenic');$('#mini').classList.remove('hide');
+  try{await loadGL()}catch(e){box.classList.add('hide');$('#rideRoute').classList.add('nomap');toast('3D view could not load. Check Wi-Fi. Showing the 2D map.',6000);return}
+  const gl=window.maplibregl,start=[r.ll[0][1],r.ll[0][0]];
+  try{map=new gl.Map({container:box,style:STYLE,center:start,zoom:16,pitch:65,maxPitch:80,bearing:brg(r,0),interactive:false,attributionControl:{compact:true},fadeDuration:0})}
+  catch(e){box.classList.add('hide');$('#rideRoute').classList.add('nomap');toast('This device cannot show 3D maps. Showing the 2D map.',6000);return}
+  map.on('load',()=>{
+    map.addSource('route',{type:'geojson',data:{type:'Feature',properties:{},geometry:{type:'LineString',coordinates:r.ll.map(p=>[p[1],p[0]])}}});
+    map.addLayer({id:'route-edge',type:'line',source:'route',layout:{'line-join':'round','line-cap':'round'},paint:{'line-color':'#3BA8FF','line-width':16,'line-opacity':.3,'line-blur':6}});
+    map.addLayer({id:'route',type:'line',source:'route',layout:{'line-join':'round','line-cap':'round'},paint:{'line-color':'#3BA8FF','line-width':6}})});
+  const el=document.createElement('div');el.className='dot';
+  mapDot=new gl.Marker({element:el}).setLngLat(start).addTo(map)}
+function updMap(r,x){if(!map||!mapDot)return;const p=llAt(r,x);if(!p)return;const ll=[p[1],p[0]];mapDot.setLngLat(ll);
+  const cur=map.getBearing(),b=brg(r,x),d=((b-cur+540)%360)-180;
+  map.easeTo({center:ll,bearing:cur+d*0.35,pitch:65,zoom:16,duration:1000,easing:t=>t})}
 
 /* ---------- Bluetooth ---------- */
-const B={dev:null,last:0,w:0,cad:0,spd:0,hrB:0,hrBLast:0,hrS:0,hrSLast:0,want:false,demo:null};
+const B={dev:null,last:0,w:0,cad:0,spd:0,td:null,tdAt:0,hrB:0,hrBLast:0,hrS:0,hrSLast:0,want:false,demo:null};
 const H={dev:null,hr:0,last:0,want:false};
 function parseBike(dv){
   try{let o=0;const f=dv.getUint16(o,true);o+=2;
@@ -430,7 +548,7 @@ function parseBike(dv){
     if(f&2)o+=2;
     if(f&4){B.cad=dv.getUint16(o,true)/2;o+=2}
     if(f&8)o+=2;
-    if(f&16)o+=3;
+    if(f&16){B.td=dv.getUint16(o,true)+dv.getUint8(o+2)*65536;B.tdAt=Date.now();o+=3} // Total Distance, metres (uint24)
     if(f&32)o+=2;
     if(f&64){B.w=Math.max(0,dv.getInt16(o,true));o+=2}
     if(f&128)o+=2;
@@ -476,7 +594,7 @@ async function reconnect(obj,attach,pid,label){
 async function connectBike(){
   if(!navigator.bluetooth){toast('No Bluetooth in this browser. Use Chrome on Android.',6000);return}
   try{
-    stopDemo();
+    stopDemo();B.td=null;B.tdAt=0;
     const dev=await navigator.bluetooth.requestDevice({filters:[{services:[0x1826]}],optionalServices:[0x180d]});
     B.dev=dev;B.want=true;B.simOk=undefined;pill('#pBike','Bike: connecting','wait');
     dev.addEventListener('gattserverdisconnected',()=>reconnect(B,attachBike,'#pBike','Bike'));
@@ -496,7 +614,7 @@ function startDemo(){
   if(B.demo)return;let hr=95,t=0;
   B.demo=setInterval(()=>{t++;const goal=R&&R.cur&&R.cur.lo!=null&&R.cur.k==='pw'?(R.cur.lo+R.cur.hi)/2:150;
     B.w=Math.max(0,Math.round(goal+(Math.random()*24-12)));B.cad=Math.round(84+Math.random()*8);
-    B.spd=+(B.w**0.5*2.2).toFixed(2);hr+=((90+B.w*0.33+t/180)-hr)*0.04;B.hrB=Math.round(hr);B.hrBLast=B.last=Date.now()},1000);
+    B.spd=+(B.w**0.5*2.2).toFixed(2);B.td=(B.td||0)+B.spd/3.6;B.tdAt=Date.now();hr+=((90+B.w*0.33+t/180)-hr)*0.04;B.hrB=Math.round(hr);B.hrBLast=B.last=Date.now()},1000);
   pill('#pBike','Bike: demo','wait');pill('#pHr','HR: demo','wait');toast('Demo mode: fake data, for trying the app');
 }
 function stopDemo(){if(B.demo){clearInterval(B.demo);B.demo=null}}
@@ -521,6 +639,10 @@ function beep(f=880,ms=150,n=1){if(!ac)return;for(let i=0;i<n;i++){const o=ac.cr
 async function lock(){try{if('wakeLock' in navigator&&!wl){wl=await navigator.wakeLock.request('screen');wl.addEventListener('release',()=>wl=null)}}catch(e){}}
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&R)lock()});
 
+/* ---------- full screen (hides Chrome's bars and Android's status/nav bars) ---------- */
+function goFull(){try{const d=document.documentElement;if(!document.fullscreenElement&&d.requestFullscreen)d.requestFullscreen({navigationUI:'hide'}).catch(()=>{})}catch(e){}}
+function exitFull(){try{if(document.fullscreenElement)document.exitFullscreen().catch(()=>{})}catch(e){}}
+
 /* ---------- ride engine ---------- */
 let R=null,timer=null;const buf=[];
 function show(id){for(const v of ['home','settings','help','ride','summary'])$('#'+v).classList.toggle('hide',v!==id);window.scrollTo(0,0)}
@@ -530,9 +652,10 @@ function startRide(){
   const rt=sel.mode==='r'?getRoute(sel.route):null;
   const p=PLANS.find(x=>x.id===sel.id)||PLANS[0];const plan=rt?[{n:rt.name,d:0,t:null}]:curPlan();
   try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();ac.resume()}catch(e){}
-  lock();
+  goFull();lock();
+  setTimeout(()=>$('#fullBtn').classList.toggle('hide',!!document.fullscreenElement||!R),800);
   R={name:rt?`Virtual ${rt.name}`:p.id==='z2'?`Zone 2 endurance ${fmtMin(sel.dur*60)}`:p.name,plan,start:Date.now(),el:0,dist:0,s:[],paused:false,auto:false,zero:0,skip:0,lastStep:-1,fuelDue:cfg.fuelMin*60,cur:null,
-     route:rt?{name:rt.name,d:rt.d,e:rt.e,ll:rt.ll}:null,lastSim:-99,simT:0,done:false};
+     route:rt?{id:rt.id,name:rt.name,d:rt.d,e:rt.e,ll:rt.ll,flat:routeStats(rt).maxG<4}:null,lastTd:null,lastSim:-99,simT:0,done:false};
   buf.length=0;
   $('#rideRoute').classList.toggle('hide',!rt);$('#skipBtn').classList.toggle('hide',!!rt);
   $('.ctl').style.gridTemplateColumns=rt?'1fr 1fr':'';
@@ -550,8 +673,13 @@ function tick(){
   if(cfg.autoPause&&!R.paused){if(L.cad<1&&L.w<1){if(++R.zero>=3)R.auto=true}else{R.zero=0;R.auto=false}}
   const moving=!R.paused&&!(cfg.autoPause&&R.auto);
   const rt=R.route,rTot=rt?rt.d[rt.d.length-1]:0,gr=rt?gradeAt(rt,Math.min(R.dist,rTot)):0;
-  const vs=rt&&!R.done?solveSpeed(L.w,gr,cfg.kg||86):L.spd/3.6;
-  if(moving){R.el++;R.dist+=vs;R.s.push([Date.now(),Math.round(L.w),Math.round(L.cad),+vs.toFixed(2),L.hr,Math.round(R.dist)])}
+  // distance: prefer the bike's own odometer (FTMS Total Distance) so miles match the console
+  const nowT=Date.now(),bTd=B.td!=null&&nowT-B.tdAt<3000?B.td:null;let dTd=null;
+  if(bTd!=null){if(R.lastTd!=null){const dl=bTd-R.lastTd;if(dl>=0&&dl<60)dTd=dl}R.lastTd=bTd}
+  const rd=cfg.rDist||'auto',physics=rt&&!R.done&&(rd==='sim'||(rd==='auto'&&!rt.flat));
+  const vs=physics?solveSpeed(L.w,gr,cfg.kg||86):L.spd/3.6;
+  const stepM=physics?vs:dTd!=null?dTd:vs;
+  if(moving){R.el++;R.dist+=stepM;R.s.push([Date.now(),Math.round(L.w),Math.round(L.cad),+vs.toFixed(2),L.hr,Math.round(R.dist)])}
   if(rt){
     if(!R.done&&R.dist>=rTot){R.done=true;beep(1046,400,3);toast(`You finished ${rt.name}!`,8000)}
     if(moving&&Math.abs(gr-R.lastSim)>=0.3&&R.el-R.simT>=3){R.lastSim=gr;R.simT=R.el;simGrade(R.done?0:gr)}
@@ -589,11 +717,10 @@ function tick(){
     $('#tName').textContent=rt.name;
     $('#tLeft').textContent=R.done?'✓':distTxt(rTot-x);
     $('#tRange').textContent=R.done?'Route finished. Keep riding or tap Stop.':`Elevation ${eleTxt(eleAt(rt,x))} · ${Math.round(x/rTot*100)}% done`;
-    let up=0,prev=rt.e[0];for(let i=1;i<rt.d.length&&rt.d[i]<=x;i++){if(rt.e[i]>prev)up+=rt.e[i]-prev;prev=rt.e[i]}
-    $('#tNext').textContent=`Climbed ${eleTxt(up)} so far`;
+    $('#tNext').textContent=`Climbed ${eleTxt(climbed(rt,x))} so far`;
     status=R.done?'ok':gr>=3?'high':gr<=-2?'low':'ok';
     stTxt=R.done?'DONE':gr>=1?`CLIMBING ${gr.toFixed(1)}%`:gr<=-1?`DOWNHILL ${Math.abs(gr).toFixed(1)}%`:`FLAT ${gr.toFixed(1)}%`;
-    drawProfile($('#prof'),rt,x);updMap(rt,x)}
+    drawProfile($('#prof'),rt,x);if(rt.ll)drawTrack($('#mini'),rt,x);updMap(rt,x)}
   box.className='target'+(status?' '+status:'');
   $('#tStat').textContent=stTxt;
   for(const [id,kk] of [['#tileW','pw'],['#tileH','hr'],['#tileC','cad']]){const t=$(id);t.className='t'+(R.cur&&R.cur.k===kk?' focus '+status:'')}
@@ -605,11 +732,14 @@ $('#skipBtn').onclick=()=>{if(!R)return;const pos=stepAt(R.plan,R.el+R.skip);if(
 let armT;
 $('#stopBtn').onclick=()=>{const b=$('#stopBtn');if(!b.classList.contains('arm')){b.classList.add('arm');b.textContent='Tap again';armT=setTimeout(()=>{b.classList.remove('arm');b.textContent='Stop'},3000);return}
   clearTimeout(armT);b.classList.remove('arm');b.textContent='Stop';finishRide()};
+$('#fullBtn').onclick=goFull;
+document.addEventListener('fullscreenchange',()=>$('#fullBtn').classList.toggle('hide',!!document.fullscreenElement||!R));
 $('#fuelOk').onclick=()=>$('#fuel').classList.add('hide');
 function finishRide(){
   clearInterval(timer);timer=null;try{wl&&wl.release()}catch(e){}wl=null;
   const r=R;R=null;LS.del('r50_active');
-  if(r&&r.route){simGrade(0);if(map){map.remove();map=null;mapDot=null}}
+  if(r&&r.route)simGrade(0);
+  closeMap();exitFull();
   if(!r||r.s.length<10){toast('Ride too short to save.');show('home');return}
   r.uploaded=false;save('r50_last',r);openSummary(r);
 }
@@ -618,14 +748,18 @@ function finishRide(){
 let SR=null;
 function summarize(r){const s=r.s,ws=s.map(p=>p[1]),hs=s.map(p=>p[4]).filter(Boolean),cs=s.map(p=>p[2]).filter(Boolean);
   const z=[0,0,0,0,0];for(const p of s)if(p[4])z[hrZoneOf(p[4])-1]++;
-  return {dur:r.el,dist:r.dist,avgW:Math.round(avg(ws)),maxW:Math.max(0,...ws),avgC:Math.round(avg(cs)),avgH:Math.round(avg(hs)),maxH:hs.length?Math.max(...hs):0,kj:Math.round(ws.reduce((a,b)=>a+b,0)/1000),z,dr:drift(s)}}
+  return {dur:r.el,dist:r.dist,climb:r.route?climbed(r.route,Math.min(r.dist,r.route.d[r.route.d.length-1])):null,avgW:Math.round(avg(ws)),maxW:ws.reduce((a,b)=>Math.max(a,b),0),avgC:Math.round(avg(cs)),avgH:Math.round(avg(hs)),maxH:hs.length?Math.max(...hs):0,kj:Math.round(ws.reduce((a,b)=>a+b,0)/1000),z,dr:drift(s)}}
 function openSummary(r){
   SR=r;const m=summarize(r),k=cfg.units==='imp'?1609.344:1000,u=cfg.units==='imp'?'mi':'km';
   $('#rName').value=r.title||`${r.name} · Matrix R50`;
   const z2=m.z[1];
   $('#rDesc').value=r.desc||[r.route?`Virtual route: ${r.route.name}${r.dist>=r.route.d[r.route.d.length-1]?' (finished)':` (${Math.round(r.dist/r.route.d[r.route.d.length-1]*100)}%)`}`:'',`Matrix R50`,m.avgW?`avg ${m.avgW} W`:'',m.avgH?`avg HR ${m.avgH}`:'',z2>=60?`${fmtMin(z2)} in Z2`:'',m.dr!=null?`HR drift ${m.dr.toFixed(1)}%`:''].filter(Boolean).join(' · ');
-  const S=[['Time',fmt(m.dur)],['Distance',(m.dist/k).toFixed(1)+' '+u],['Avg power',m.avgW+' W'],['Max power',m.maxW+' W'],['Avg cadence',m.avgC+' rpm'],['Avg HR',m.avgH||'--'],['Max HR',m.maxH||'--'],['Work',m.kj+' kJ']];
-  $('#stats').innerHTML=S.map(([a,b])=>`<div class="stat"><div class="k">${a}</div><div class="v">${b}</div></div>`).join('');
+  const cv=c=>cfg.units==='imp'?[Math.round(c*3.28084).toLocaleString(),'ft']:[Math.round(c).toLocaleString(),'m'];
+  const cell=([a,b,un])=>`<div class="stat"><div class="k">${a}</div><div class="v">${b}${un?`<small>${un}</small>`:''}</div></div>`;
+  $('#hero').innerHTML=[['Distance',(m.dist/k).toFixed(2),u],['Time',fmt(m.dur)],['Avg power',m.avgW,'W'],['Climb',...(m.climb==null?['--']:cv(m.climb))]].map(cell).join('');
+  const S=[['Max power',m.maxW,'W'],['Avg cadence',m.avgC,'rpm'],['Avg HR',m.avgH||'--',m.avgH?'bpm':''],['Max HR',m.maxH||'--',m.maxH?'bpm':''],['Avg speed',m.dur?(m.dist/m.dur*3.6/(cfg.units==='imp'?1.609344:1)).toFixed(1):'0',cfg.units==='imp'?'mph':'km/h'],['Work',m.kj,'kJ']];
+  $('#stats').innerHTML=S.map(cell).join('');
+  $('#sumWhen').textContent=new Date(r.start).toLocaleString([], {weekday:'short',month:'short',day:'numeric',hour:'numeric',minute:'2-digit'})+' · '+r.name;
   const tot=m.z.reduce((a,b)=>a+b,0)||1;
   $('#zones').innerHTML=m.z.map((v,i)=>`<div class="zb"><span>Z${i+1}</span><div class="b"><i style="width:${(v/tot*100).toFixed(1)}%;background:${ZCOL[i]}"></i></div><span>${fmtMin(v)}</span></div>`).join('');
   $('#drift').textContent=m.dr==null?'Needs at least 20 minutes with heart rate and power to measure.':
@@ -633,7 +767,16 @@ function openSummary(r){
   $('#upMsg').textContent=r.uploaded?'Already on Strava.':'';
   $('#upBtn').disabled=!!r.uploaded;
   show('summary');
+  requestAnimationFrame(()=>{drawPower($('#sumPow'),r.s);
+    const rb=$('#sumRouteBox');if(r.route&&r.route.d&&r.route.e){rb.classList.remove('hide');drawProfile($('#sumProf'),r.route,Math.min(r.dist,r.route.d[r.route.d.length-1]))}else rb.classList.add('hide')});
 }
+function drawPower(svg,s){const W=svg.clientWidth||600,H=svg.clientHeight||130;if(!s||s.length<2){svg.innerHTML='';return}
+  const n=Math.min(s.length,Math.max(2,Math.floor(W/2))),bin=s.length/n,v=[];
+  for(let i=0;i<n;i++){const a=Math.floor(i*bin),b=Math.max(a+1,Math.floor((i+1)*bin));let t=0;for(let j=a;j<b;j++)t+=s[j][1];v.push(t/(b-a))}
+  const hi=Math.max(50,...v)*1.1,y=w=>H-6-(w/hi)*(H-12),x=i=>i/(n-1)*W,line=v.map((w,i)=>`${x(i).toFixed(1)},${y(w).toFixed(1)}`).join(' ');
+  const av=avg(s.map(p=>p[1]));
+  svg.setAttribute('viewBox',`0 0 ${W} ${H}`);svg.setAttribute('preserveAspectRatio','none');
+  svg.innerHTML=`<defs><linearGradient id="gpw" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${BLUE}" stop-opacity=".4"/><stop offset="1" stop-color="${BLUE}" stop-opacity=".03"/></linearGradient></defs><polygon points="0,${H} ${line} ${W},${H}" fill="url(#gpw)"/><polyline points="${line}" fill="none" stroke="${BLUE}" stroke-width="2.5" stroke-linejoin="round" vector-effect="non-scaling-stroke"/><line x1="0" x2="${W}" y1="${y(av)}" y2="${y(av)}" stroke="#9fd4ff" stroke-dasharray="6 6" stroke-width="1.5"/><text x="8" y="${Math.max(16,y(av)-6)}" fill="#9fd4ff" font-size="13" font-weight="700">avg ${Math.round(av)} W</text>`}
 $('#rName').oninput=()=>{if(SR){SR.title=$('#rName').value;save('r50_last',SR)}};
 $('#rDesc').oninput=()=>{if(SR){SR.desc=$('#rDesc').value;save('r50_last',SR)}};
 $('#doneBtn').onclick=()=>{refreshHome();show('home')};
@@ -691,13 +834,13 @@ async function handleReturn(){
 
 /* ---------- settings view ---------- */
 function fillSettings(){$('#sMax').value=cfg.maxHr||'';$('#sZ2').value=cfg.z2cap||'';$('#sFtp').value=cfg.ftp||'';$('#sUnits').value=cfg.units;
-  $('#sFuel').value=cfg.fuelMin;$('#sAuto').value=cfg.autoPause?'1':'0';$('#sSim').value=cfg.sim?'1':'0';
+  $('#sFuel').value=cfg.fuelMin;$('#sAuto').value=cfg.autoPause?'1':'0';$('#sSim').value=cfg.sim?'1':'0';$('#sRd').value=cfg.rDist||'auto';
   $('#lKg').textContent=cfg.units==='imp'?'Rider + bike weight (lb)':'Rider + bike weight (kg)';$('#sKg').value=Math.round(cfg.units==='imp'?cfg.kg*2.20462:cfg.kg);$('#sCid').value=cfg.cid;$('#sSec').value=cfg.csec;zoneText()}
 function zoneText(){const z=hrZones();$('#zoneTxt').textContent=(cfg.maxHr?'':'Using 170 until you set max HR. ')+'HR zones: '+z.map((r,i)=>`Z${i+1} ${i?r[0]:'<'}${i?'–':''}${r[1]}`).join(' · ')+(cfg.ftp?' · Power Z2 '+pwrZones()[1].join('–')+' W':'')}
 function readSettings(){const n=id=>Math.max(0,Math.round(+$(id).value||0));
   const prevU=cfg.units,wt=+$('#sKg').value||0;
   cfg={maxHr:n('#sMax'),z2cap:n('#sZ2'),ftp:n('#sFtp'),units:$('#sUnits').value,fuelMin:n('#sFuel'),autoPause:$('#sAuto').value==='1',cid:$('#sCid').value.trim(),csec:$('#sSec').value.trim(),
-    kg:wt>0?(prevU==='imp'?wt/2.20462:wt):86,sim:$('#sSim').value==='1'};
+    kg:wt>0?(prevU==='imp'?wt/2.20462:wt):86,sim:$('#sSim').value==='1',rDist:$('#sRd').value||'auto'};
   if(cfg.kg<35||cfg.kg>250)cfg.kg=86;
   LS.set('r50_cfg',cfg);
   if(prevU!==cfg.units){$('#lKg').textContent=cfg.units==='imp'?'Rider + bike weight (lb)':'Rider + bike weight (kg)';$('#sKg').value=Math.round(cfg.units==='imp'?cfg.kg*2.20462:cfg.kg)}}
