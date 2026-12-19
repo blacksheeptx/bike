@@ -1,7 +1,7 @@
 /* R50 Ride service worker: makes the app installable and lets it open with no signal.
    Only same-origin GETs are handled. Strava, Bluetooth, map tiles and the 3D map library go straight to the network. */
-const CACHE = 'r50-ride-v1';
-const CORE = ['./', 'index.html', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'icon-maskable-512.png', 'apple-touch-icon.png', 'favicon.png'];
+const CACHE = 'r50-ride-v2';
+const CORE = ['./', 'index.html', 'lumen-vale.js', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'icon-maskable-512.png', 'apple-touch-icon.png', 'favicon.png'];
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(CORE)).then(() => self.skipWaiting()));

@@ -154,8 +154,39 @@ ol.help{padding-left:22px}ol.help li{margin:6px 0}
   #ride.scenic .small .v{font-size:min(5.6vh,2.8vw)}
   #ride.scenic .target .left{font-size:min(7vh,4vw)}
   #ride.scenic .ctl{grid-template-columns:1fr 1fr}
+  #ride.scenic.lumen{grid-template-rows:auto auto auto minmax(0,1fr) auto auto auto}
+  #ride.scenic.lumen .target{padding:8px 14px}
+  #ride.scenic.lumen .target .st{font-size:clamp(18px,3.2vh,28px)}
 }
 code{background:var(--tile2);padding:1px 6px;border-radius:6px;overflow-wrap:anywhere}
+/* spark credits + polish */
+#sparkHud{display:none;align-items:center;justify-content:space-between;gap:10px;padding:6px 12px;border-radius:16px;background:linear-gradient(90deg,#1a1408,#121a14 55%,#0e151f);border:1px solid #d4a24a66;box-shadow:0 0 24px #ffb02022;flex:0 0 auto}
+#ride.lumen #sparkHud{display:flex}
+#sparkHud .lab{font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:#e8c57a;font-weight:800}
+#sparkHud .cred{font-size:clamp(28px,5.4vh,44px);font-weight:900;font-variant-numeric:tabular-nums;color:#ffe08a;line-height:1;text-shadow:0 0 18px #ffb02066}
+#sparkHud .meta{color:var(--dim);font-size:13px;font-weight:700}
+#sparkHud .combo{font-size:clamp(16px,2.6vh,22px);font-weight:900;color:#FF8A1F}
+#sparkHud .combo.hot{color:#ffe08a;text-shadow:0 0 12px #ffb02088}
+#muteBtn{min-height:44px;padding:8px 12px;font-size:14px;white-space:nowrap;flex:0 0 auto}
+#demoCad{display:none;align-items:center;gap:10px;padding:4px 12px;border-radius:14px;background:var(--tile);border:1px solid var(--line);flex:0 0 auto}
+#ride.demo #demoCad{display:flex}
+#demoCad label{margin:0;white-space:nowrap;font-size:13px;flex:0 0 auto}
+#demoCad input{min-height:28px;padding:0;width:100%}
+#demoCad b{color:var(--blue);font-variant-numeric:tabular-nums;min-width:4.5em}
+#fx{position:fixed;inset:0;pointer-events:none;z-index:8;overflow:hidden}
+.fxpop{position:absolute;left:50%;top:18%;transform:translate(-50%,0);font-weight:900;font-size:clamp(22px,4vh,36px);letter-spacing:.02em;animation:fxup 1.05s ease-out forwards;text-shadow:0 4px 18px #000a}
+.fxpop.good{color:#ffe08a}
+.fxpop.miss{color:#9bb0c6;font-size:clamp(16px,2.8vh,24px)}
+.fxburst{position:absolute;left:50%;top:22%;width:18px;height:18px;margin:-9px 0 0 -9px;border-radius:50%;background:#ffe08a;box-shadow:0 0 24px 10px #ffb020aa;animation:fxburst .55s ease-out forwards}
+@keyframes fxup{0%{opacity:0;transform:translate(-50%,12px) scale(.86)}18%{opacity:1}100%{opacity:0;transform:translate(-50%,-46px) scale(1.08)}}
+@keyframes fxburst{0%{transform:scale(.4);opacity:1}100%{transform:scale(8);opacity:0}}
+.t.zone{box-shadow:inset 0 0 0 2px var(--zg,transparent),0 0 22px var(--zg,transparent)}
+#toast.mile{background:linear-gradient(180deg,#ffe9b0,#f0c14d);color:#2a1c00;font-weight:800}
+.hero.plus{grid-template-columns:repeat(6,minmax(0,1fr))}
+@media(max-width:900px){.hero.plus{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:760px){.hero.plus{grid-template-columns:repeat(2,minmax(0,1fr))}}
+#ride.lumen #map{background:#0a1624}
+#ride.lumen #map canvas{width:100%;height:100%}
 </style>
 </head>
 <body>
@@ -267,7 +298,8 @@ code{background:var(--tile2);padding:1px 6px;border-radius:6px;overflow-wrap:any
     <h2>Each ride</h2>
     <ol class="help">
       <li>Wake the bike console. Open this page in Chrome.</li>
-      <li>Connect bike. Pick a workout. Start.</li>
+      <li>Connect bike. Pick a workout or the Lumen Vale route. Start.</li>
+      <li>On Lumen Vale, pedal above 50 rpm through glowing sparks to earn credits. Demo mode has a cadence slider so you can try this without the bike.</li>
       <li>Timer runs only while you pedal.</li>
       <li>Stop: tap twice. Then tap <b>Upload to Strava</b>.</li>
     </ol>
@@ -277,6 +309,23 @@ code{background:var(--tile2);padding:1px 6px;border-radius:6px;overflow-wrap:any
 
 <!-- RIDE -->
 <div id="ride" class="hide">
+  <div id="sparkHud">
+    <div>
+      <div class="lab">Lumen Vale · credits</div>
+      <div class="cred" id="vCred">0</div>
+    </div>
+    <div>
+      <div class="lab">Streak</div>
+      <div class="combo" id="vCombo">×1</div>
+      <div class="meta" id="vSparkHint">Pedal 50+ rpm through sparks</div>
+    </div>
+    <button id="muteBtn" type="button" aria-pressed="false">Sound on</button>
+  </div>
+  <div id="demoCad">
+    <label for="demoCadR">Demo cadence</label>
+    <input id="demoCadR" type="range" min="20" max="120" value="86">
+    <b id="demoCadV">86 rpm</b>
+  </div>
   <div class="target" id="tBox">
     <div class="nm" id="tName">Free ride</div>
     <div class="left" id="tLeft">--:--</div>
@@ -335,7 +384,9 @@ code{background:var(--tile2);padding:1px 6px;border-radius:6px;overflow-wrap:any
   <button class="primary big" id="doneBtn" style="margin-top:14px">Done</button>
 </div>
 
+<div id="fx" aria-hidden="true"></div>
 <div id="toast" class="hide"></div>
+<script src="lumen-vale.js"></script>
 
 <script>
 {
@@ -345,7 +396,7 @@ const LS={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}
   set(k,v){try{localStorage.setItem(k,JSON.stringify(v));return true}catch(e){return false}},
   del(k){try{localStorage.removeItem(k)}catch(e){}}};
 let toastT;
-function toast(m,ms=4000){const t=$('#toast');t.textContent=m;t.classList.remove('hide');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.add('hide'),ms)}
+function toast(m,ms=4000,cls){const t=$('#toast');t.textContent=m;t.className=cls||'';t.classList.remove('hide');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.add('hide'),ms)}
 
 /* ---------- settings ---------- */
 const DEF={maxHr:0,z2cap:0,ftp:0,units:'imp',fuelMin:30,autoPause:true,cid:'',csec:'',kg:86,sim:false,rDist:'auto'};
@@ -418,7 +469,8 @@ const BUILT=[
  {id:'b-vent',name:'Mont Ventoux from Bédoin',note:'Tour de France climb · the Giant of Provence · approximate profile',k:[[0,300],[2,370],[4,450],[5.5,520],[7,640],[9,830],[11,1010],[13,1200],[15,1380],[15.7,1440],[17,1520],[19,1680],[20.5,1810],[21.5,1910]]},
  {id:'b-tour',name:'Col du Tourmalet from Luz',note:'Tour de France climb · Pyrenees · approximate profile',k:[[0,711],[3,900],[6,1120],[9,1330],[12,1560],[14,1700],[16,1860],[18,2010],[19,2115]]},
  {id:'b-lbl',name:'Lady Bird Lake loop',note:LBL_PTS?'Austin · Ann and Roy Butler Hike-and-Bike Trail · real GPS route with map and 3D view':'Austin · flat, about 10 mi · approximate profile. Import a GPX for the real map.',k:[[0,140],[2,142],[4,138],[6,145],[8,140],[10,143],[12,139],[14,141],[16.1,140]],pts:LBL_PTS},
- {id:'b-hc',name:'Hill Country rollers',note:'Practice profile, not a real road · 20 mi of short 3–9% pitches',k:rollers()}
+ {id:'b-hc',name:'Hill Country rollers',note:'Practice profile, not a real road · 20 mi of short 3–9% pitches',k:rollers()},
+ {id:'b-lumen',name:'Lumen Vale',note:'Fictional dusk valley · 3D world · collect glowing sparks at 50+ rpm',world:'lumen',k:[[0,42],[0.4,46],[0.9,51],[1.4,47],[2.0,54],[2.6,49],[3.2,56],[3.8,50],[4.4,45],[5.0,52],[5.6,48],[6.2,44]]}
 ];
 const built={};
 function fromKnots(k){const tot=k[k.length-1][0]*1000,d=[],e=[];let j=0;
@@ -491,7 +543,7 @@ function solveSpeed(P,g,m){ // m/s from watts on a grade
   for(let i=0;i<40;i++){const mid=(lo+hi)/2;if(f(mid)>0)hi=mid;else lo=mid}return lo}
 function renderRoutes(){
   const rs=allRoutes();if(!rs.some(r=>r.id===sel.route))sel.route=rs[0].id;
-  $('#routes').innerHTML=rs.map(r=>`<button class="plan rcard${r.id===sel.route?' sel':''}" data-rid="${r.id}"><div class="top"><b></b>${r.ll?'<span class="tag">MAP · 3D</span>':''}</div><div class="nums"><div><em class="n1"></em><small>distance</small></div><div><em class="n2"></em><small>climb</small></div><div><em class="n3"></em><small>steepest</small></div></div><svg class="spark" aria-hidden="true"></svg></button>`).join('');
+  $('#routes').innerHTML=rs.map(r=>`<button class="plan rcard${r.id===sel.route?' sel':''}" data-rid="${r.id}"><div class="top"><b></b>${r.world==='lumen'?'<span class="tag">VALE · 3D</span>':r.ll?'<span class="tag">MAP · 3D</span>':''}</div><div class="nums"><div><em class="n1"></em><small>distance</small></div><div><em class="n2"></em><small>climb</small></div><div><em class="n3"></em><small>steepest</small></div></div><svg class="spark" aria-hidden="true"></svg></button>`).join('');
   [...$('#routes').children].forEach((b,i)=>{const r=rs[i],s=routeStats(r);b.querySelector('b').textContent=r.name;
     b.querySelector('.n1').textContent=distTxt(s.tot);b.querySelector('.n2').textContent=eleTxt(s.gain);b.querySelector('.n3').textContent=s.maxG.toFixed(0)+'%';
     drawProfile(b.querySelector('svg'),r,null,{spark:true})});
@@ -527,9 +579,18 @@ function brg(r,x){const tot=r.d[r.d.length-1],a=llAt(r,x),b=llAt(r,Math.min(x+15
   if(!a||!b||(a[0]===b[0]&&a[1]===b[1]))return map?map.getBearing():0;
   const t=Math.PI/180,dl=(b[1]-a[1])*t,y=Math.sin(dl)*Math.cos(b[0]*t),xx=Math.cos(a[0]*t)*Math.sin(b[0]*t)-Math.sin(a[0]*t)*Math.cos(b[0]*t)*Math.cos(dl);
   return (Math.atan2(y,xx)/t+360)%360}
-function closeMap(){if(map){try{map.remove()}catch(e){}map=null;mapDot=null}$('#ride').classList.remove('scenic');$('#rideRoute').classList.remove('nomap');$('#mini').classList.add('hide')}
+function closeMap(){if(map){try{map.remove()}catch(e){}map=null;mapDot=null}if(window.LumenVale)try{LumenVale.stop()}catch(e){}$('#ride').classList.remove('scenic','lumen');$('#rideRoute').classList.remove('nomap');$('#mini').classList.add('hide')}
+async function initLumen(){
+  const box=$('#map');closeMap();
+  box.classList.remove('hide');$('#ride').classList.add('scenic','lumen');$('#mini').classList.add('hide');$('#rideRoute').classList.add('nomap');
+  try{
+    if(!window.LumenVale)throw new Error('Lumen Vale failed to load');
+    await LumenVale.start(box,{onPass:onSparkPass});
+  }catch(e){box.classList.add('hide');$('#ride').classList.remove('lumen');toast('Lumen Vale 3D could not start. Check Wi-Fi for Three.js.',6000)}
+}
 async function initMap(r){
   const box=$('#map');closeMap();
+  if(r.world==='lumen')return initLumen();
   if(!r.ll){box.classList.add('hide');return}
   box.classList.remove('hide');$('#ride').classList.add('scenic');$('#mini').classList.remove('hide');
   try{await loadGL()}catch(e){box.classList.add('hide');$('#rideRoute').classList.add('nomap');toast('3D view could not load. Check Wi-Fi. Showing the 2D map.',6000);return}
@@ -619,10 +680,12 @@ async function connectHr(){
 }
 function startDemo(){
   if(B.demo)return;let hr=95,t=0;
+  B.demoCad=B.demoCad||86;
   B.demo=setInterval(()=>{t++;const goal=R&&R.cur&&R.cur.lo!=null&&R.cur.k==='pw'?(R.cur.lo+R.cur.hi)/2:150;
-    B.w=Math.max(0,Math.round(goal+(Math.random()*24-12)));B.cad=Math.round(84+Math.random()*8);
-    B.spd=+(B.w**0.5*2.2).toFixed(2);B.td=(B.td||0)+B.spd/3.6;B.tdAt=Date.now();hr+=((90+B.w*0.33+t/180)-hr)*0.04;B.hrB=Math.round(hr);B.hrBLast=B.last=Date.now()},1000);
-  pill('#pBike','Bike: demo','wait');pill('#pHr','HR: demo','wait');toast('Demo mode: fake data, for trying the app');
+    B.w=Math.max(0,Math.round(goal+(Math.random()*24-12)));
+    B.cad=B.demoCad!=null?B.demoCad:Math.round(84+Math.random()*8);
+    B.spd=+(Math.max(8,B.cad*0.28+B.w**0.5*0.6)).toFixed(2);B.td=(B.td||0)+B.spd/3.6;B.tdAt=Date.now();hr+=((90+B.w*0.33+t/180)-hr)*0.04;B.hrB=Math.round(hr);B.hrBLast=B.last=Date.now()},1000);
+  pill('#pBike','Bike: demo','wait');pill('#pHr','HR: demo','wait');toast('Demo mode: fake data, for trying the app. Use the cadence slider on Lumen Vale.');
 }
 function stopDemo(){if(B.demo){clearInterval(B.demo);B.demo=null}}
 $('#cBike').onclick=connectBike;$('#cHr').onclick=connectHr;$('#cDemo').onclick=startDemo;
@@ -640,15 +703,59 @@ function live(){const n=Date.now(),fresh=n-B.last<3000;
 
 /* ---------- audio, wake lock ---------- */
 let ac=null,wl=null;
-function beep(f=880,ms=150,n=1){if(!ac)return;for(let i=0;i<n;i++){const o=ac.createOscillator(),g=ac.createGain();o.frequency.value=f;o.connect(g);g.connect(ac.destination);
+let muted=!!LS.get('r50_mute',false);
+function beep(f=880,ms=150,n=1){if(!ac||muted)return;for(let i=0;i<n;i++){const o=ac.createOscillator(),g=ac.createGain();o.frequency.value=f;o.connect(g);g.connect(ac.destination);
   const t0=ac.currentTime+i*(ms/1000+.08);g.gain.setValueAtTime(.25,t0);g.gain.exponentialRampToValueAtTime(.001,t0+ms/1000);o.start(t0);o.stop(t0+ms/1000+.02)}
   try{navigator.vibrate&&navigator.vibrate(n>1?[200,100,200]:150)}catch(e){}}
+function chime(mult){if(!ac||muted)return;const notes=mult>1?[784,988,1174]:[659,880];
+  notes.forEach((f,i)=>{const o=ac.createOscillator(),g=ac.createGain();o.type='triangle';o.frequency.value=f;o.connect(g);g.connect(ac.destination);
+    const t0=ac.currentTime+i*0.07;g.gain.setValueAtTime(.0001,t0);g.gain.exponentialRampToValueAtTime(.18,t0+.02);g.gain.exponentialRampToValueAtTime(.001,t0+.28);o.start(t0);o.stop(t0+.3)})}
+function setMute(on){muted=!!on;LS.set('r50_mute',muted);const b=$('#muteBtn');if(b){b.textContent=muted?'Muted':'Sound on';b.setAttribute('aria-pressed',muted?'true':'false')}}
 async function lock(){try{if('wakeLock' in navigator&&!wl){wl=await navigator.wakeLock.request('screen');wl.addEventListener('release',()=>wl=null)}}catch(e){}}
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&R)lock()});
 
 /* ---------- full screen (hides Chrome's bars and Android's status/nav bars) ---------- */
 function goFull(){try{const d=document.documentElement;if(!document.fullscreenElement&&d.requestFullscreen)d.requestFullscreen({navigationUI:'hide'}).catch(()=>{})}catch(e){}}
 function exitFull(){try{if(document.fullscreenElement)document.exitFullscreen().catch(()=>{})}catch(e){}}
+
+/* ---------- spark credits (Lumen Vale) ---------- */
+const SPARK_RPM=50, SPARK_BASE=10;
+function sparkMult(streak){return Math.min(4,1+Math.floor(Math.max(0,streak-1)/3))}
+function sparkAward(cadence,streak){
+  if(!(cadence>SPARK_RPM))return {credits:0,streak:0,mult:1,hit:false};
+  const next=streak+1,mult=sparkMult(next);
+  return {credits:SPARK_BASE*mult,streak:next,mult,hit:true};
+}
+function fxPop(txt,kind){
+  const box=$('#fx');if(!box)return;
+  if(kind==='good'){const b=document.createElement('div');b.className='fxburst';box.appendChild(b);setTimeout(()=>b.remove(),600)}
+  const p=document.createElement('div');p.className='fxpop '+(kind||'');p.textContent=txt;box.appendChild(p);setTimeout(()=>p.remove(),1100);
+}
+function cadZone(c){if(c<50)return '#5d7290';if(c<70)return '#3BA8FF';if(c<90)return '#2ecc71';if(c<105)return '#FFC53D';return '#FF8A1F'}
+function pwrZoneCol(w){if(!cfg.ftp||!w)return '';const z=pwrZones();for(let i=5;i>=0;i--)if(w>=z[i][0])return ['#5d7290','#3BA8FF','#2ecc71','#FFC53D','#FF8A1F','#FF5470'][i];return '#5d7290'}
+function onSparkPass(hit){
+  if(!R||!R.lumen)return;
+  const cad=live().cad, award=sparkAward(cad,R.streak||0);
+  if(window.LumenVale)LumenVale.resolveSpark(hit.spark,award.hit);
+  if(award.hit){
+    R.credits=(R.credits||0)+award.credits;R.streak=award.streak;R.bestStreak=Math.max(R.bestStreak||0,R.streak);R.sparksHit=(R.sparksHit||0)+1;
+    fxPop(award.mult>1?`+${award.credits}  ×${award.mult}`:`+${award.credits}`,'good');
+    chime(award.mult);
+    if(R.streak===5||R.streak===10||R.streak===20)toast(`Spark streak ${R.streak}! Keep the cadence up.`,3500,'mile');
+  }else{
+    R.streak=0;R.sparksMiss=(R.sparksMiss||0)+1;
+    fxPop('50+ RPM','miss');
+  }
+  paintSparkHud();
+}
+function paintSparkHud(){
+  if(!R||!R.lumen)return;
+  $('#vCred').textContent=String(R.credits||0);
+  const m=sparkMult(Math.max(1,R.streak||1));
+  $('#vCombo').textContent=R.streak?`×${m} · ${R.streak}`:'×1';
+  $('#vCombo').classList.toggle('hot',(R.streak||0)>=3);
+  $('#vSparkHint').textContent=R.streak?`Best streak ${R.bestStreak||0}`:'Pedal 50+ rpm through sparks';
+}
 
 /* ---------- ride engine ---------- */
 let R=null,timer=null;const buf=[];
@@ -662,10 +769,13 @@ function startRide(){
   goFull();lock();
   setTimeout(()=>$('#fullBtn').classList.toggle('hide',!!document.fullscreenElement||!R),800);
   R={name:rt?`Virtual ${rt.name}`:p.id==='z2'?`Zone 2 endurance ${fmtMin(sel.dur*60)}`:p.name,plan,start:Date.now(),el:0,dist:0,s:[],paused:false,auto:false,zero:0,skip:0,lastStep:-1,fuelDue:cfg.fuelMin*60,cur:null,
-     route:rt?{id:rt.id,name:rt.name,d:rt.d,e:rt.e,ll:rt.ll,flat:routeStats(rt).maxG<4}:null,lastTd:null,lastSim:-99,simT:0,done:false};
+     route:rt?{id:rt.id,name:rt.name,d:rt.d,e:rt.e,ll:rt.ll,world:rt.world||null,flat:routeStats(rt).maxG<4}:null,lastTd:null,lastSim:-99,simT:0,done:false,
+     lumen:!!(rt&&rt.world==='lumen'),credits:0,streak:0,bestStreak:0,sparksHit:0,sparksMiss:0,mileMark:0,surge:0};
   buf.length=0;
+  $('#ride').classList.toggle('demo',!!B.demo);
   $('#rideRoute').classList.toggle('hide',!rt);$('#skipBtn').classList.toggle('hide',!!rt);
   $('.ctl').style.gridTemplateColumns=rt?'1fr 1fr':'';
+  setMute(muted);paintSparkHud();
   if(rt)setTimeout(()=>initMap(rt),50);
   $('#kD').textContent=cfg.units==='imp'?'Miles':'km';$('#kS').textContent=cfg.units==='imp'?'mph':'km/h';
   show('ride');clearInterval(timer);timer=setInterval(tick,1000);tick();
@@ -690,6 +800,12 @@ function tick(){
   if(rt){
     if(!R.done&&R.dist>=rTot){R.done=true;beep(1046,400,3);toast(`You finished ${rt.name}!`,8000)}
     if(moving&&Math.abs(gr-R.lastSim)>=0.3&&R.el-R.simT>=3){R.lastSim=gr;R.simT=R.el;simGrade(R.done?0:gr)}
+    if(R.lumen&&window.LumenVale)LumenVale.update({dist:R.dist,cadence:L.cad,speed:vs,t:Date.now(),muted,moving});
+  }
+  if(moving){
+    const unit=cfg.units==='imp'?1609.344:1000, mark=Math.floor(R.dist/unit);
+    if(mark>R.mileMark){R.mileMark=mark;toast(`${mark} ${cfg.units==='imp'?(mark===1?'mile':'miles'):'km'} in. Nice riding.`,3200,'mile')}
+    if(L.cad>=100){if(++R.surge===4)toast('High-cadence surge! Smooth and quick.',2800,'mile')}else R.surge=0;
   }
   // workout step
   const pos=stepAt(R.plan,R.el+R.skip),step=R.plan[pos.i];
@@ -703,6 +819,9 @@ function tick(){
   $('#vW').textContent=w3;$('#vC').textContent=Math.round(L.cad);$('#vH').textContent=hr||'--';
   $('#kH').textContent=hr?`Heart rate · Z${hrZoneOf(hr)}`:'Heart rate';
   $('#tileH').style.background=hr?ZCOL[hrZoneOf(hr)-1]+'33':'';
+  const zc=cadZone(L.cad);$('#tileC').style.setProperty('--zg',zc+'99');$('#tileC').classList.add('zone');
+  const pc=pwrZoneCol(w3);if(pc){$('#tileW').style.setProperty('--zg',pc+'99');$('#tileW').classList.add('zone')}
+  if(R.lumen)paintSparkHud();
   $('#vT').textContent=fmt(R.el);
   const k=cfg.units==='imp'?1609.344:1000;$('#vD').textContent=(R.dist/k).toFixed(1);
   $('#vS').textContent=(vs*3.6/(cfg.units==='imp'?1.609344:1)).toFixed(1);
@@ -727,7 +846,8 @@ function tick(){
     $('#tNext').textContent=`Climbed ${eleTxt(climbed(rt,x))} so far`;
     status=R.done?'ok':gr>=3?'high':gr<=-2?'low':'ok';
     stTxt=R.done?'DONE':gr>=1?`CLIMBING ${gr.toFixed(1)}%`:gr<=-1?`DOWNHILL ${Math.abs(gr).toFixed(1)}%`:`FLAT ${gr.toFixed(1)}%`;
-    drawProfile($('#prof'),rt,x);if(rt.ll)drawTrack($('#mini'),rt,x);updMap(rt,x)}
+    drawProfile($('#prof'),rt,x);if(rt.ll)drawTrack($('#mini'),rt,x);updMap(rt,x);
+    if(rt.world==='lumen'){$('#tNext').textContent=`Credits ${R.credits||0} · best streak ${R.bestStreak||0}`}}
   box.className='target'+(status?' '+status:'');
   $('#tStat').textContent=stTxt;
   for(const [id,kk] of [['#tileW','pw'],['#tileH','hr'],['#tileC','cad']]){const t=$(id);t.className='t'+(R.cur&&R.cur.k===kk?' focus '+status:'')}
@@ -742,9 +862,13 @@ $('#stopBtn').onclick=()=>{const b=$('#stopBtn');if(!b.classList.contains('arm')
 $('#fullBtn').onclick=goFull;
 document.addEventListener('fullscreenchange',()=>$('#fullBtn').classList.toggle('hide',!!document.fullscreenElement||!R));
 $('#fuelOk').onclick=()=>$('#fuel').classList.add('hide');
+$('#muteBtn').onclick=()=>setMute(!muted);
+$('#demoCadR').oninput=()=>{const v=+$('#demoCadR').value;B.demoCad=v;$('#demoCadV').textContent=v+' rpm'};
+window.__R50={sparkAward,sparkMult,live,setCadence(n){B.demoCad=Math.max(0,+n||0);B.cad=B.demoCad;B.last=Date.now();const sl=$('#demoCadR');if(sl){sl.value=B.demoCad;$('#demoCadV').textContent=B.demoCad+' rpm'}},
+  getRide(){return R},startDemo,setMute,onSparkPass,SPARK_RPM};
 function finishRide(){
   clearInterval(timer);timer=null;try{wl&&wl.release()}catch(e){}wl=null;
-  const r=R;R=null;LS.del('r50_active');
+  const r=R;R=null;LS.del('r50_active');$('#ride').classList.remove('demo','lumen');
   if(r&&r.route)simGrade(0);
   closeMap();exitFull();
   if(!r||r.s.length<10){toast('Ride too short to save.');show('home');return}
@@ -755,7 +879,7 @@ function finishRide(){
 let SR=null;
 function summarize(r){const s=r.s,ws=s.map(p=>p[1]),hs=s.map(p=>p[4]).filter(Boolean),cs=s.map(p=>p[2]).filter(Boolean);
   const z=[0,0,0,0,0];for(const p of s)if(p[4])z[hrZoneOf(p[4])-1]++;
-  return {dur:r.el,dist:r.dist,climb:r.route?climbed(r.route,Math.min(r.dist,r.route.d[r.route.d.length-1])):null,avgW:Math.round(avg(ws)),maxW:ws.reduce((a,b)=>Math.max(a,b),0),avgC:Math.round(avg(cs)),avgH:Math.round(avg(hs)),maxH:hs.length?Math.max(...hs):0,kj:Math.round(ws.reduce((a,b)=>a+b,0)/1000),z,dr:drift(s)}}
+  return {dur:r.el,dist:r.dist,climb:r.route?climbed(r.route,Math.min(r.dist,r.route.d[r.route.d.length-1])):null,avgW:Math.round(avg(ws)),maxW:ws.reduce((a,b)=>Math.max(a,b),0),avgC:Math.round(avg(cs)),avgH:Math.round(avg(hs)),maxH:hs.length?Math.max(...hs):0,kj:Math.round(ws.reduce((a,b)=>a+b,0)/1000),z,dr:drift(s),credits:r.credits||0,bestStreak:r.bestStreak||0,sparksHit:r.sparksHit||0,lumen:!!r.lumen}}
 function openSummary(r){
   SR=r;const m=summarize(r),k=cfg.units==='imp'?1609.344:1000,u=cfg.units==='imp'?'mi':'km';
   $('#rName').value=r.title||`${r.name} · Matrix R50`;
@@ -763,7 +887,9 @@ function openSummary(r){
   $('#rDesc').value=r.desc||[r.route?`Virtual route: ${r.route.name}${r.dist>=r.route.d[r.route.d.length-1]?' (finished)':` (${Math.round(r.dist/r.route.d[r.route.d.length-1]*100)}%)`}`:'',`Matrix R50`,m.avgW?`avg ${m.avgW} W`:'',m.avgH?`avg HR ${m.avgH}`:'',z2>=60?`${fmtMin(z2)} in Z2`:'',m.dr!=null?`HR drift ${m.dr.toFixed(1)}%`:''].filter(Boolean).join(' · ');
   const cv=c=>cfg.units==='imp'?[Math.round(c*3.28084).toLocaleString(),'ft']:[Math.round(c).toLocaleString(),'m'];
   const cell=([a,b,un])=>`<div class="stat"><div class="k">${a}</div><div class="v">${b}${un?`<small>${un}</small>`:''}</div></div>`;
-  $('#hero').innerHTML=[['Distance',(m.dist/k).toFixed(2),u],['Time',fmt(m.dur)],['Avg power',m.avgW,'W'],['Climb',...(m.climb==null?['--']:cv(m.climb))]].map(cell).join('');
+  const hero=[['Distance',(m.dist/k).toFixed(2),u],['Time',fmt(m.dur)],['Avg power',m.avgW,'W'],['Climb',...(m.climb==null?['--']:cv(m.climb))]];
+  if(m.lumen){hero.push(['Credits',m.credits],['Best streak',m.bestStreak]);$('#hero').classList.add('plus')}else $('#hero').classList.remove('plus');
+  $('#hero').innerHTML=hero.map(cell).join('');
   const S=[['Max power',m.maxW,'W'],['Avg cadence',m.avgC,'rpm'],['Avg HR',m.avgH||'--',m.avgH?'bpm':''],['Max HR',m.maxH||'--',m.maxH?'bpm':''],['Avg speed',m.dur?(m.dist/m.dur*3.6/(cfg.units==='imp'?1.609344:1)).toFixed(1):'0',cfg.units==='imp'?'mph':'km/h'],['Work',m.kj,'kJ']];
   $('#stats').innerHTML=S.map(cell).join('');
   $('#sumWhen').textContent=new Date(r.start).toLocaleString([], {weekday:'short',month:'short',day:'numeric',hour:'numeric',minute:'2-digit'})+' · '+r.name;
